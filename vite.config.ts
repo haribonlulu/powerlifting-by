@@ -10,15 +10,15 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      {
+     {
       name: 'fix-asset-paths',
       apply: 'build',
       transform(code: string, id: string) {
         if (id.includes('node_modules')) return null;
-        if (code.includes('/src/assets/')) {
-          return code.replace(/(["'`(])\/src\/assets\//g, '$1./src/assets/');
-        }
-        return null;
+        const updated = code
+          .replace(/(["'`(])\/src\/assets\//g, '$1./src/assets/')
+          .replace(/(["'`(])\/images\//g, '$1./images/');
+        return updated !== code ? updated : null;
       },
     },
       // Copies src/assets into dist/ so root-relative URLs like
