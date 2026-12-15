@@ -1,7 +1,10 @@
 import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { TOURNAMENT_REGISTRATION_URL } from '../data/calendarData';
+import { ORGANIZATION, SOCIAL_LINKS } from '../data/siteConfig';
 
 export function ContactsPage() {
+  const vkLink = SOCIAL_LINKS.find((item) => item.id === 'vk' && item.url);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       <div className="border-b border-[#E5E7EB] pb-6 space-y-2">
@@ -35,23 +38,25 @@ export function ContactsPage() {
                 <div>
                   <dt className="text-xs text-[#6B7280]">Юридический адрес</dt>
                   <dd className="font-medium text-[#111827] mt-0.5 leading-6">
-                    220073, Республика Беларусь, г. Минск, ул. Гусовского, д. 2, пом. 35
+                    {ORGANIZATION.legalAddress}
                   </dd>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <Phone
-                  className="w-4 h-4 text-[#C8102E] mt-1 shrink-0"
-                  aria-hidden="true"
-                />
-                <div>
-                  <dt className="text-xs text-[#6B7280]">Секретариат федерации</dt>
-                  <dd className="font-mono font-medium text-[#111827] mt-0.5 tabular-nums">
-                    +375 (29) 600-00-00
-                  </dd>
+              {ORGANIZATION.phone && (
+                <div className="flex items-start gap-3">
+                  <Phone
+                    className="w-4 h-4 text-[#C8102E] mt-1 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="text-xs text-[#6B7280]">Секретариат федерации</dt>
+                    <dd className="font-mono font-medium text-[#111827] mt-0.5 tabular-nums">
+                      {ORGANIZATION.phone}
+                    </dd>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="flex items-start gap-3">
                 <Mail
@@ -62,10 +67,10 @@ export function ContactsPage() {
                   <dt className="text-xs text-[#6B7280]">Электронная почта</dt>
                   <dd className="font-mono font-medium text-[#111827] mt-0.5">
                     <a
-                      href="mailto:info@powerlifting.by"
+                      href={`mailto:${ORGANIZATION.email}`}
                       className="hover:text-[#C8102E] transition-colors"
                     >
-                      info@powerlifting.by
+                      {ORGANIZATION.email}
                     </a>
                   </dd>
                 </div>
@@ -79,7 +84,7 @@ export function ContactsPage() {
                 <div>
                   <dt className="text-xs text-[#6B7280]">Время работы секретариата</dt>
                   <dd className="text-[#374151] mt-0.5">
-                    Пн–Пт: 09:00 – 18:00 · Сб–Вс: по графику соревнований
+                    {ORGANIZATION.workingHours}
                   </dd>
                 </div>
               </div>
@@ -88,24 +93,25 @@ export function ContactsPage() {
             <div className="pt-4 border-t border-[#E5E7EB] text-xs text-[#4B5563] space-y-1.5">
               <p>
                 <strong className="text-[#111827]">Полное наименование:</strong>{' '}
-                Республиканское общественное объединение «Федерация экипировочного и
-                классического пауэрлифтинга»
+                {ORGANIZATION.fullName}
               </p>
               <p className="font-mono tabular-nums">
-                <strong className="font-sans text-[#111827]">УНП:</strong> 805003737 ·
-                Зарегистрировано Минюстом РБ 08.06.2017
+                <strong className="font-sans text-[#111827]">УНП:</strong> {ORGANIZATION.unp} ·{' '}
+                {ORGANIZATION.registrationNote}
               </p>
-              <p>
-                <strong className="text-[#111827]">Группа ВКонтакте:</strong>{' '}
-                <a
-                  href="https://vk.com/roo_fekp"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#C8102E] hover:underline font-mono"
-                >
-                  vk.com/roo_fekp
-                </a>
-              </p>
+              {vkLink?.url && (
+                <p>
+                  <strong className="text-[#111827]">Группа ВКонтакте:</strong>{' '}
+                  <a
+                    href={vkLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#C8102E] hover:underline font-mono"
+                  >
+                    {vkLink.url.replace(/^https?:\/\//, '')}
+                  </a>
+                </p>
+              )}
             </div>
           </div>
 
@@ -140,7 +146,7 @@ export function ContactsPage() {
 
           <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
             <a
-              href="mailto:info@powerlifting.by"
+              href={`mailto:${ORGANIZATION.email}`}
               className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-md border border-[#111827] bg-white text-[#111827] hover:bg-[#111827] hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
@@ -161,7 +167,7 @@ export function ContactsPage() {
           <div className="pt-5 border-t border-[#E5E7EB] space-y-2 text-xs text-[#6B7280] leading-5">
             <p>
               <strong className="text-[#111827]">Почта секретариата:</strong>{' '}
-              <span className="font-mono text-[#374151]">info@powerlifting.by</span>
+              <span className="font-mono text-[#374151]">{ORGANIZATION.email}</span>
             </p>
             <p>
               Заявки на участие в республиканских и открытых турнирах РОО «ФЭКП»

@@ -25,6 +25,7 @@ import {
   TECHNICAL_RULES_2026_DOC,
   TECHNICAL_RULES_2026_PDF_URL,
 } from '../data/documentsData';
+import { SOCIAL_LINKS } from '../data/siteConfig';
 import { FederationLogo } from './FederationLogo';
 
 export interface NavItem {
@@ -65,50 +66,51 @@ interface HeaderProps {
   data: FederationDataStore;
   onNavigate: (page: PageId) => void;
   onOpenProtocol: (protocol: ProtocolItem) => void;
-  onOpenAdmin?: () => void;
+}
+
+function renderSocialIcon(id: 'youtube' | 'instagram' | 'vk') {
+  if (id === 'youtube') {
+    return (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
+      </svg>
+    );
+  }
+  if (id === 'instagram') {
+    return (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+        <circle cx="12" cy="12" r="4.2" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M13.16 18.94c-6.85 0-10.76-4.7-10.92-12.5h3.43c.11 5.73 2.64 8.15 4.65 8.65V6.44h3.23v4.94c1.98-.21 4.06-2.46 4.76-4.94h3.23c-.54 3.06-2.81 5.31-4.43 6.24 1.62.76 4.21 2.72 5.19 6.26h-3.56c-.76-2.38-2.66-4.22-5.17-4.47v4.47h-.41Z" />
+    </svg>
+  );
 }
 
 function SocialLinks() {
+  const activeLinks = SOCIAL_LINKS.filter((item) => Boolean(item.url));
+  if (activeLinks.length === 0) return null;
+
   return (
     <div className="flex items-center gap-1.5 shrink-0">
-      <a
-        href="https://www.youtube.com/"
-        target="_blank"
-        rel="noreferrer"
-        aria-label="YouTube канал федерации"
-        title="YouTube"
-        className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#E5E7EB] text-[#374151] hover:text-[#C8102E] hover:border-[#C8102E] transition-colors"
-      >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
-        </svg>
-      </a>
-      <a
-        href="https://www.instagram.com/"
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Instagram федерации"
-        title="Instagram"
-        className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#E5E7EB] text-[#374151] hover:text-[#C8102E] hover:border-[#C8102E] transition-colors"
-      >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
-          <circle cx="12" cy="12" r="4.2" />
-          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-        </svg>
-      </a>
-      <a
-        href="https://vk.com/roo_fekp"
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Группа ВКонтакте РОО ФЭКП"
-        title="ВКонтакте (vk.com/roo_fekp)"
-        className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#E5E7EB] text-[#374151] hover:text-[#C8102E] hover:border-[#C8102E] transition-colors"
-      >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M13.16 18.94c-6.85 0-10.76-4.7-10.92-12.5h3.43c.11 5.73 2.64 8.15 4.65 8.65V6.44h3.23v4.94c1.98-.21 4.06-2.46 4.76-4.94h3.23c-.54 3.06-2.81 5.31-4.43 6.24 1.62.76 4.21 2.72 5.19 6.26h-3.56c-.76-2.38-2.66-4.22-5.17-4.47v4.47h-.41Z" />
-        </svg>
-      </a>
+      {activeLinks.map((item) => (
+        <a
+          key={item.id}
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={item.ariaLabel}
+          title={item.title}
+          className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#E5E7EB] text-[#374151] hover:text-[#C8102E] hover:border-[#C8102E] transition-colors"
+        >
+          {renderSocialIcon(item.id)}
+        </a>
+      ))}
     </div>
   );
 }

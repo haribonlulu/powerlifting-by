@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   BelarusRecord,
   CalendarEvent,
@@ -24,7 +24,8 @@ import { TeamPage } from './pages/TeamPage';
 import { PartnersPage } from './pages/PartnersPage';
 import { ContactsPage } from './pages/ContactsPage';
 
-const STORAGE_KEY = 'ipf_belarus_federation_data_v4';
+const IS_DEV = import.meta.env.DEV;
+const STORAGE_KEY = 'ipf_belarus_federation_data_v5';
 
 const DEFAULT_DATA: FederationDataStore = {
   calendar: INITIAL_CALENDAR,
@@ -35,15 +36,17 @@ const DEFAULT_DATA: FederationDataStore = {
 };
 
 function loadInitialData(): FederationDataStore {
+  if (!IS_DEV) return DEFAULT_DATA;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_DATA;
     const parsed = JSON.parse(raw) as Partial<FederationDataStore>;
+    const hasValidProtocols =
+      Array.isArray(parsed.protocols) &&
+      parsed.protocols.every((p) => p && Array.isArray(p.ageGroups));
     return {
       calendar: Array.isArray(parsed.calendar) ? parsed.calendar : INITIAL_CALENDAR,
-      protocols: Array.isArray(parsed.protocols)
-        ? parsed.protocols
-        : INITIAL_PROTOCOLS,
+      protocols: hasValidProtocols ? parsed.protocols! : INITIAL_PROTOCOLS,
       records: Array.isArray(parsed.records) ? parsed.records : INITIAL_RECORDS,
       team: Array.isArray(parsed.team) ? parsed.team : INITIAL_TEAM,
       partners: Array.isArray(parsed.partners) ? parsed.partners : INITIAL_PARTNERS,
@@ -61,33 +64,37 @@ export default function App() {
   );
   const [adminOpen, setAdminOpen] = useState(false);
 
-  useEffect(() => {
+  const persistDraft = (next: FederationDataStore) => {
+    if (!IS_DEV) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
       // Ignore storage quota errors
     }
-  }, [data]);
+  };
 
   const handleAddProtocol = (item: ProtocolItem) => {
-    setData((prev) => ({
-      ...prev,
-      protocols: [item, ...prev.protocols],
-    }));
+    setData((prev) => {
+      const next = { ...prev, protocols: [item, ...prev.protocols] };
+      persistDraft(next);
+      return next;
+    });
   };
 
   const handleAddEvent = (item: CalendarEvent) => {
-    setData((prev) => ({
-      ...prev,
-      calendar: [item, ...prev.calendar],
-    }));
+    setData((prev) => {
+      const next = { ...prev, calendar: [item, ...prev.calendar] };
+      persistDraft(next);
+      return next;
+    });
   };
 
   const handleAddRecord = (item: BelarusRecord) => {
-    setData((prev) => ({
-      ...prev,
-      records: [item, ...prev.records],
-    }));
+    setData((prev) => {
+      const next = { ...prev, records: [item, ...prev.records] };
+      persistDraft(next);
+      return next;
+    });
   };
 
   const handleResetDefaults = () => {
@@ -106,7 +113,6 @@ export default function App() {
         data={data}
         onNavigate={setActivePage}
         onOpenProtocol={setSelectedProtocol}
-        onOpenAdmin={() => setAdminOpen(true)}
       />
 
       <main className="flex-1">
@@ -137,7 +143,7 @@ export default function App() {
 
       <Footer
         onNavigate={setActivePage}
-        onOpenAdmin={() => setAdminOpen(true)}
+        onOpenAdmin={IS_DEV ? () => setAdminOpen(true) : undefined}
       />
 
       <ProtocolViewerModal
@@ -145,15 +151,17 @@ export default function App() {
         onClose={() => setSelectedProtocol(null)}
       />
 
-      <AdminPanelModal
-        isOpen={adminOpen}
-        data={data}
-        onClose={() => setAdminOpen(false)}
-        onAddProtocol={handleAddProtocol}
-        onAddEvent={handleAddEvent}
-        onAddRecord={handleAddRecord}
-        onResetDefaults={handleResetDefaults}
-      />
+      {IS_DEV && (
+        <AdminPanelModal
+          isOpen={adminOpen}
+          data={data}
+          onClose={() => setAdminOpen(false)}
+          onAddProtocol={handleAddProtocol}
+          onAddEvent={handleAddEvent}
+          onAddRecord={handleAddRecord}
+          onResetDefaults={handleResetDefaults}
+        />
+      )}
     </div>
   );
 }

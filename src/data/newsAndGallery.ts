@@ -1,5 +1,6 @@
 import { GalleryPhoto, HeroSlide } from '../types/federation';
 
+// TODO: уточнить данные — устаревший слайд удалён; при появлении актуального анонса добавить новый слайд.
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'slide-7',
@@ -9,8 +10,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: 'Открытый чемпионат и первенство Республики Беларусь по жиму штанги лёжа',
     summary:
       'Республиканские соревнования по классическому и экипировочному жиму штанги лёжа среди мужчин, женщин, юниоров, юниорок, юношей и девушек по правилам IPF.',
-    image: '/images/slide-7.jpg',
-    imagePosition: 'object-[50%_20%]',
+    image: '/images/slide-1.jpg',
+    imagePosition: 'object-center',
     ctaLabel: 'Открыть календарь соревнований',
     targetPage: 'calendar',
   },
@@ -34,7 +35,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     city: 'Республика Беларусь',
     title: 'Утверждён состав сборной команды Республики Беларусь на сезон 2026',
     summary:
-      'Ознакомьтесь с актуальным списком спортсменов основного и резервного составов по классическому и экипировочному дивизионам.',
+      'Ознакомьтесь с актуальным списком спортсменов основного и стажёрского составов по классическому и экипировочному дивизионам.',
     image: '/images/slide-9.jpg',
     imagePosition: 'object-[50%_22%]',
     ctaLabel: 'Смотреть состав сборной',
@@ -52,19 +53,6 @@ export const HERO_SLIDES: HeroSlide[] = [
     imagePosition: 'object-[50%_18%]',
     ctaLabel: 'Открыть протоколы',
     targetPage: 'protocols',
-  },
-  {
-    id: 'slide-5',
-    kicker: 'Подготовка к выходу на помост',
-    date: 'Календарь 2026',
-    city: 'Областные и республиканские старты',
-    title: 'Открыт приём заявок на весенние и летние старты федерации',
-    summary:
-      'Проверьте расписание ближайших чемпионатов по классическому и экипировочному пауэрлифтингу и жиму штанги лёжа.',
-    image: '/images/slide-5.jpg',
-    imagePosition: 'object-[50%_20%]',
-    ctaLabel: 'Перейти в календарь',
-    targetPage: 'calendar',
   },
   {
     id: 'slide-6',

@@ -84,12 +84,11 @@ export interface ProtocolItem {
   year: number;
   dates: string;
   city: string;
-  ageGroup: AgeGroup;
+  ageGroups: AgeGroup[];
   discipline: Discipline;
   pdfFileName: string;
   pdfUrl?: string;
   fileSize: string;
-  sampleResults?: ProtocolResultRow[];
 }
 
 export interface BelarusRecord {
@@ -113,7 +112,6 @@ export interface TeamMember {
   id: string;
   orderNumber: number;
   fullName: string;
-  birthDate: string;
   birthYear: number;
   title: 'ЗМС' | 'МСМК' | 'МС' | 'КМС' | '—';
   discipline: Discipline;
@@ -129,7 +127,7 @@ export interface PartnerItem {
   name: string;
   role: string;
   description: string;
-  website: string;
+  website?: string;
   logoSrc?: string;
   monogram: string;
   accentColor: string;

@@ -440,49 +440,71 @@ export function HomePage({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {visiblePartners.map((partner) => (
-            <a
-              key={partner.id}
-              href={partner.website}
-              target="_blank"
-              rel="noreferrer"
-              className="group bg-white border border-[#E5E7EB] rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-[#111827] transition-colors"
-            >
-              <div className="space-y-3.5">
-                <div className="h-20 w-full rounded-md bg-white border border-[#F3F4F6] px-4 py-2.5 flex items-center justify-center">
-                  {partner.logoSrc ? (
-                    <img
-                      src={partner.logoSrc}
-                      alt={`Логотип ${partner.name}`}
-                      referrerPolicy="no-referrer"
-                      className="max-h-14 max-w-full w-auto h-auto object-contain"
-                    />
-                  ) : (
-                    <div
-                      className="h-12 px-4 rounded-md flex items-center justify-center font-display text-lg font-bold text-white"
-                      style={{ backgroundColor: partner.accentColor }}
+          {visiblePartners.map((partner) => {
+            const cardContent = (
+              <>
+                <div className="space-y-3.5">
+                  <div className="h-20 w-full rounded-md bg-white border border-[#F3F4F6] px-4 py-2.5 flex items-center justify-center">
+                    {partner.logoSrc ? (
+                      <img
+                        src={partner.logoSrc}
+                        alt={`Логотип ${partner.name}`}
+                        referrerPolicy="no-referrer"
+                        className="max-h-14 max-w-full w-auto h-auto object-contain"
+                      />
+                    ) : (
+                      <div
+                        className="h-12 px-4 rounded-md flex items-center justify-center font-display text-lg font-bold text-white"
+                        style={{ backgroundColor: partner.accentColor }}
+                        aria-hidden="true"
+                      >
+                        {partner.monogram}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-base font-bold text-[#111827] group-hover:text-[#C8102E] transition-colors truncate">
+                      {partner.name}
+                    </p>
+                    <p className="text-xs text-[#6B7280] line-clamp-1 mt-0.5">{partner.role}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-[#4B5563] pt-3 border-t border-[#F3F4F6]">
+                  <span className="truncate font-mono">
+                    {partner.website
+                      ? partner.website.replace(/^https?:\/\//, '')
+                      : 'Сайт уточняется'}
+                  </span>
+                  {partner.website && (
+                    <ExternalLink
+                      className="w-3.5 h-3.5 shrink-0 text-[#9CA3AF] group-hover:text-[#C8102E]"
                       aria-hidden="true"
-                    >
-                      {partner.monogram}
-                    </div>
+                    />
                   )}
                 </div>
-                <div className="min-w-0">
-                  <p className="text-base font-bold text-[#111827] group-hover:text-[#C8102E] transition-colors truncate">
-                    {partner.name}
-                  </p>
-                  <p className="text-xs text-[#6B7280] line-clamp-1 mt-0.5">{partner.role}</p>
-                </div>
-              </div>
+              </>
+            );
 
-              <div className="flex items-center justify-between text-xs text-[#4B5563] pt-3 border-t border-[#F3F4F6]">
-                <span className="truncate font-mono">
-                  {partner.website.replace(/^https?:\/\//, '')}
-                </span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#9CA3AF] group-hover:text-[#C8102E]" aria-hidden="true" />
+            return partner.website ? (
+              <a
+                key={partner.id}
+                href={partner.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group bg-white border border-[#E5E7EB] rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-[#111827] transition-colors"
+              >
+                {cardContent}
+              </a>
+            ) : (
+              <div
+                key={partner.id}
+                className="bg-white border border-[#E5E7EB] rounded-lg p-5 flex flex-col justify-between gap-4"
+              >
+                {cardContent}
               </div>
-            </a>
-          ))}
+            );
+          })}
         </div>
       </section>
 

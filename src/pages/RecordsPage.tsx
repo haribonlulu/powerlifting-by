@@ -9,20 +9,7 @@ import {
   MEN_WEIGHT_CLASSES,
   WOMEN_WEIGHT_CLASSES,
 } from '../data/recordsData';
-
-const DISCIPLINES: Discipline[] = [
-  'Классический пауэрлифтинг',
-  'Экипировочный пауэрлифтинг',
-  'Классический жим штанги лёжа',
-  'Экипировочный жим штанги лёжа',
-];
-
-const AGE_GROUPS: AgeGroup[] = [
-  'Мужчины, женщины',
-  'Юниоры, юниорки',
-  'Юноши, девушки',
-  'Ветераны',
-];
+import { AGE_GROUPS, DISCIPLINES } from '../data/siteConfig';
 
 interface RecordsPageProps {
   records: BelarusRecord[];
@@ -155,7 +142,7 @@ export function RecordsPage({ records }: RecordsPageProps) {
               <option value="all">Все весовые категории</option>
               {weightClasses.map((wc) => (
                 <option key={wc} value={wc}>
-                  До {wc}
+                  {wc.includes('+') ? `Свыше ${wc.replace('+', '')}` : `До ${wc}`}
                 </option>
               ))}
             </select>
@@ -172,14 +159,24 @@ export function RecordsPage({ records }: RecordsPageProps) {
           <span>Записей в выборке: {filtered.length}</span>
         </div>
 
-        {filtered.length === 0 ? (
+        {records.length === 0 ? (
+          <div className="border border-dashed border-[#D1D5DB] rounded-lg py-12 px-6 text-center space-y-2">
+            <p className="text-base font-medium text-[#111827]">
+              Официальный реестр рекордов обновляется
+            </p>
+            <p className="text-sm text-[#6B7280]">
+              Актуальные утверждённые рекорды Республики Беларусь будут опубликованы
+              после сверки с протоколами федерации.
+            </p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="border border-dashed border-[#D1D5DB] rounded-lg py-12 px-6 text-center space-y-2">
             <p className="text-base font-medium text-[#111827]">
               В данной выборке рекорды ещё не внесены
             </p>
             <p className="text-sm text-[#6B7280]">
-              Попробуйте выбрать открытую возрастную группу «Мужчины, женщины» или
-              добавьте новый рекорд через Админ-панель.
+              Попробуйте выбрать другую дисциплину, пол, возрастную или весовую
+              категорию.
             </p>
           </div>
         ) : (

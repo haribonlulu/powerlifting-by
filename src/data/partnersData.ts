@@ -1,5 +1,6 @@
 import { PartnerItem } from '../types/federation';
 
+// TODO: уточнить данные — подтвердить статус партнёрства для Eleiko, SBD Apparel Belarus и РЦОП «Стайки»
 export const INITIAL_PARTNERS: PartnerItem[] = [
   {
     id: 'partner-legendgym',
@@ -29,7 +30,8 @@ export const INITIAL_PARTNERS: PartnerItem[] = [
     role: 'Официальный партнёр федерации',
     description:
       'Партнёр соревнований по классическому и экипировочному пауэрлифтингу и силовому спорту в Республике Беларусь.',
-    website: 'https://powerlifting.by',
+    // TODO: уточнить данные — указать официальный сайт партнёра Ayax
+    website: undefined,
     logoSrc: '/images/ayax.png',
     monogram: 'AX',
     accentColor: '#111827',

@@ -13,19 +13,11 @@ import {
   ProtocolItem,
 } from '../types/federation';
 import { TechnicalRulesCard } from '../components/TechnicalRulesCard';
+import { AGE_GROUPS, PROTOCOL_CATEGORIES } from '../data/siteConfig';
 
 const CATEGORIES: ('Все' | ProtocolCategory)[] = [
   'Все',
-  'Республиканские соревнования',
-  'Областные соревнования',
-  'Международные соревнования',
-];
-
-const AGE_GROUPS: AgeGroup[] = [
-  'Мужчины, женщины',
-  'Юниоры, юниорки',
-  'Юноши, девушки',
-  'Ветераны',
+  ...PROTOCOL_CATEGORIES,
 ];
 
 const PAGE_SIZE = 8;
@@ -56,7 +48,7 @@ export function ProtocolsPage({
     return protocols.filter((p) => {
       if (category !== 'Все' && p.category !== category) return false;
       if (year !== 'all' && String(p.year) !== year) return false;
-      if (ageGroup !== 'all' && p.ageGroup !== ageGroup) return false;
+      if (ageGroup !== 'all' && !p.ageGroups.includes(ageGroup as AgeGroup)) return false;
       if (
         q &&
         !p.title.toLowerCase().includes(q) &&
@@ -276,7 +268,7 @@ export function ProtocolsPage({
                     <span aria-hidden="true">·</span>
                     <span className="font-mono">{prot.dates}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{prot.ageGroup}</span>
+                    <span>{prot.ageGroups.join(' · ')}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono">PDF ({prot.fileSize})</span>
                   </div>

@@ -6,59 +6,30 @@ interface ProtocolViewerModalProps {
   onClose: () => void;
 }
 
+function getSafePdfUrl(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+      ? parsed.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export function ProtocolViewerModal({
   protocol,
   onClose,
 }: ProtocolViewerModalProps) {
   if (!protocol) return null;
 
-  const handleDownloadProtocol = () => {
-    const lines = [
-      'РОО «ФЕДЕРАЦИЯ ЭКИПИРОВОЧНОГО И КЛАССИЧЕСКОГО ПАУЭРЛИФТИНГА» (IPF БЕЛАРУСЬ)',
-      'ОФИЦИАЛЬНЫЙ ИТОГОВЫЙ ПРОТОКОЛ СОРЕВНОВАНИЙ',
-      '========================================================================',
-      `Турнир:      ${protocol.title}`,
-      `Раздел:      ${protocol.category}`,
-      `Дисциплина:  ${protocol.discipline}`,
-      `Возраст:     ${protocol.ageGroup}`,
-      `Город:       ${protocol.city}`,
-      `Даты:        ${protocol.dates}`,
-      `Файл:        ${protocol.pdfFileName}`,
-      '========================================================================',
-      '',
-    ];
-
-    if (protocol.sampleResults && protocol.sampleResults.length > 0) {
-      lines.push('ПРИЗЁРЫ АБСОЛЮТНОГО ЗАЧЁТА (IPF GL):');
-      protocol.sampleResults.forEach((r) => {
-        lines.push(
-          `${r.place}. ${r.athlete} (${r.region}) | ${r.weightClass} | ${r.resultKg} кг | IPF GL: ${r.ipfGl}`,
-        );
-      });
-    } else {
-      lines.push(
-        'Полная таблица результатов и судейских оценок утверждена Главной судейской коллегией РОО «ФЭКП».',
-      );
-    }
-
-    lines.push(
-      '',
-      'Примечание: замените поле pdfUrl в src/data/protocolsData.ts на прямую ссылку',
-      'к оригинальному PDF-файлу в папке /protocols/ вашего хостинга.',
-    );
-
-    const blob = new Blob([lines.join('\n')], {
-      type: 'text/plain;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = protocol.pdfFileName.replace(/\.pdf$/i, '.txt');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
+  const safePdfUrl = getSafePdfUrl(protocol.pdfUrl);
 
   return (
     <div
@@ -76,7 +47,9 @@ export function ProtocolViewerModal({
             />
             <div className="min-w-0">
               <p className="text-xs text-[#9CA3AF] font-mono">
-                {protocol.pdfFileName} · {protocol.fileSize}
+                {safePdfUrl
+                  ? `${protocol.pdfFileName} · ${protocol.fileSize}`
+                  : 'PDF готовится к публикации'}
               </p>
               <h2
                 id="protocol-modal-title"
@@ -114,61 +87,17 @@ export function ProtocolViewerModal({
             </div>
             <div>
               <dt className="text-xs text-[#6B7280]">Возрастная категория</dt>
-              <dd className="font-medium text-[#111827] mt-0.5">{protocol.ageGroup}</dd>
+              <dd className="font-medium text-[#111827] mt-0.5">
+                {protocol.ageGroups.join(' · ')}
+              </dd>
             </div>
           </dl>
 
-          {protocol.sampleResults && protocol.sampleResults.length > 0 ? (
-            <div className="space-y-2.5">
-              <p className="text-sm font-semibold text-[#111827]">
-                Выписка из итогового протокола (абсолютное первенство)
-              </p>
-              <div className="overflow-x-auto border border-[#E5E7EB] rounded-md">
-                <table className="w-full text-sm text-left border-collapse">
-                  <thead>
-                    <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB] text-xs font-medium text-[#4B5563]">
-                      <th className="py-2.5 px-3">Место</th>
-                      <th className="py-2.5 px-3">Спортсмен</th>
-                      <th className="py-2.5 px-3">Регион</th>
-                      <th className="py-2.5 px-3">Категория</th>
-                      <th className="py-2.5 px-3 text-right">Результат</th>
-                      <th className="py-2.5 px-3 text-right">IPF GL</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E5E7EB] tabular-nums">
-                    {protocol.sampleResults.map((row) => (
-                      <tr key={row.place} className="hover:bg-[#F9FAFB]">
-                        <td className="py-2.5 px-3 font-mono font-semibold text-[#C8102E]">
-                          {row.place}
-                        </td>
-                        <td className="py-2.5 px-3 font-medium text-[#111827]">
-                          {row.athlete}
-                        </td>
-                        <td className="py-2.5 px-3 text-[#4B5563]">{row.region}</td>
-                        <td className="py-2.5 px-3 font-mono text-xs">{row.weightClass}</td>
-                        <td className="py-2.5 px-3 text-right font-mono font-semibold">
-                          {row.resultKg} кг
-                        </td>
-                        <td className="py-2.5 px-3 text-right font-mono text-[#374151]">
-                          {row.ipfGl}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-md bg-[#F9FAFB] border border-[#E5E7EB] p-4 text-sm text-[#4B5563] leading-6">
-              Официальный итоговый протокол утверждён Главной судейской коллегией РОО
-              «Федерация экипировочного и классического пауэрлифтинга». Вы можете скачать
-              файл протокола или привязать прямой путь к PDF-документу в файле данных{' '}
-              <code className="text-xs font-mono bg-white border border-[#E5E7EB] px-1.5 py-0.5 rounded">
-                protocolsData.ts
-              </code>
-              .
-            </div>
-          )}
+          <div className="rounded-md bg-[#F9FAFB] border border-[#E5E7EB] p-4 text-sm text-[#4B5563] leading-6">
+            {safePdfUrl
+              ? 'Официальный итоговый протокол утверждён Главной судейской коллегией РОО «Федерация экипировочного и классического пауэрлифтинга». Полный текст протокола доступен в оригинальном PDF-документе.'
+              : 'Оригинальный PDF протокола готовится к публикации.'}
+          </div>
         </div>
 
         <div className="px-6 py-4 bg-[#F9FAFB] border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
@@ -182,11 +111,11 @@ export function ProtocolViewerModal({
           </button>
 
           <div className="flex items-center gap-2.5">
-            {protocol.pdfUrl ? (
+            {safePdfUrl ? (
               <a
-                href={protocol.pdfUrl}
+                href={safePdfUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
@@ -195,11 +124,11 @@ export function ProtocolViewerModal({
             ) : (
               <button
                 type="button"
-                onClick={handleDownloadProtocol}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                disabled
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-[#9CA3AF] text-white opacity-60 cursor-not-allowed whitespace-nowrap shrink-0"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
-                <span>Скачать протокол</span>
+                <span>Скачать PDF</span>
               </button>
             )}
           </div>

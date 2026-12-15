@@ -19,6 +19,11 @@ import {
   ProtocolItem,
 } from '../types/federation';
 import { MEN_WEIGHT_CLASSES, WOMEN_WEIGHT_CLASSES } from '../data/recordsData';
+import {
+  AGE_GROUPS,
+  DISCIPLINES,
+  PROTOCOL_CATEGORIES,
+} from '../data/siteConfig';
 
 type AdminTab = 'protocol' | 'calendar' | 'record' | 'export';
 
@@ -32,25 +37,14 @@ interface AdminPanelModalProps {
   onResetDefaults: () => void;
 }
 
-const DISCIPLINES: Discipline[] = [
-  'Классический пауэрлифтинг',
-  'Экипировочный пауэрлифтинг',
-  'Классический жим штанги лёжа',
-  'Экипировочный жим штанги лёжа',
-];
-
-const AGE_GROUPS: AgeGroup[] = [
-  'Мужчины, женщины',
-  'Юниоры, юниорки',
-  'Юноши, девушки',
-  'Ветераны',
-];
-
-const PROTOCOL_CATEGORIES: ProtocolCategory[] = [
-  'Республиканские соревнования',
-  'Областные соревнования',
-  'Международные соревнования',
-];
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 export function AdminPanelModal({
   isOpen,
@@ -78,6 +72,7 @@ export function AdminPanelModal({
   );
   const [pFileName, setPFileName] = useState('protocol_2026.pdf');
   const [pUrl, setPUrl] = useState('');
+  const [pUrlError, setPUrlError] = useState<string | null>(null);
 
   // Calendar form state
   const [cTitle, setCTitle] = useState('');
@@ -123,6 +118,12 @@ export function AdminPanelModal({
   const handleProtocolSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!pTitle.trim()) return;
+    const trimmedUrl = pUrl.trim();
+    if (trimmedUrl && !isSafeHttpUrl(trimmedUrl)) {
+      setPUrlError('Ссылка должна начинаться с http:// или https://');
+      return;
+    }
+    setPUrlError(null);
     onAddProtocol({
       id: `prot-custom-${Date.now()}`,
       title: pTitle.trim(),
@@ -130,15 +131,15 @@ export function AdminPanelModal({
       year: Number(pYear) || 2026,
       dates: pDates.trim() || '2026',
       city: pCity.trim() || 'Минск',
-      ageGroup: pAgeGroup,
+      ageGroups: [pAgeGroup],
       discipline: pDiscipline,
       pdfFileName: pFileName.trim() || 'protocol.pdf',
-      pdfUrl: pUrl.trim() || undefined,
+      pdfUrl: trimmedUrl || undefined,
       fileSize: 'PDF',
     });
     setPTitle('');
     setPUrl('');
-    showToast('Протокол добавлен на сайт и доступен в поиске.');
+    showToast('Протокол добавлен в черновик и доступен в поиске.');
   };
 
   const handleCalendarSubmit = (e: React.FormEvent) => {
@@ -273,6 +274,13 @@ export function AdminPanelModal({
           <button
             type="button"
             onClick={() => {
+              if (
+                !window.confirm(
+                  'Сбросить все локальные правки и вернуть исходные данные?',
+                )
+              ) {
+                return;
+              }
               onResetDefaults();
               showToast('Данные возвращены к исходному набору федерации.');
             }}
@@ -419,10 +427,16 @@ export function AdminPanelModal({
                 <input
                   type="url"
                   value={pUrl}
-                  onChange={(e) => setPUrl(e.target.value)}
+                  onChange={(e) => {
+                    setPUrl(e.target.value);
+                    if (pUrlError) setPUrlError(null);
+                  }}
                   placeholder="https://www.powerlifting.by/protocols/..."
                   className="w-full h-10 px-3 text-sm font-mono border border-[#D1D5DB] rounded-md"
                 />
+                {pUrlError && (
+                  <p className="mt-1 text-xs text-[#C8102E]">{pUrlError}</p>
+                )}
               </div>
 
               <button

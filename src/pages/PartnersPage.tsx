@@ -63,18 +63,24 @@ export function PartnersPage({ partners, onNavigate }: PartnersPageProps) {
             </div>
 
             <div className="pt-4 border-t border-[#F3F4F6] flex items-center justify-between gap-3">
-              <span className="font-mono text-xs text-[#6B7280] truncate">
-                {partner.website.replace(/^https?:\/\//, '')}
-              </span>
-              <a
-                href={partner.website}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Перейти на сайт</span>
-                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
+              {partner.website ? (
+                <>
+                  <span className="font-mono text-xs text-[#6B7280] truncate">
+                    {partner.website.replace(/^https?:\/\//, '')}
+                  </span>
+                  <a
+                    href={partner.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <span>Перейти на сайт</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </>
+              ) : (
+                <span className="text-xs text-[#6B7280]">Сайт уточняется</span>
+              )}
             </div>
           </article>
         ))}

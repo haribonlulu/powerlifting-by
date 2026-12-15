@@ -1,14 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ExternalLink, RotateCcw, Search } from 'lucide-react';
-import { Discipline, TeamMember, TeamSquad } from '../types/federation';
+import { TeamMember, TeamSquad } from '../types/federation';
 import { TEAM_2026_ORDER_PDF_URL } from '../data/documentsData';
-
-const DISCIPLINES: Discipline[] = [
-  'Классический пауэрлифтинг',
-  'Экипировочный пауэрлифтинг',
-  'Классический жим штанги лёжа',
-  'Экипировочный жим штанги лёжа',
-];
+import { DISCIPLINES } from '../data/siteConfig';
 
 type SquadTab = 'Все' | TeamSquad;
 
@@ -228,7 +222,7 @@ export function TeamPage({ team }: TeamPageProps) {
                         {m.fullName}
                       </p>
                       <p className="text-xs text-[#6B7280] mt-0.5">
-                        <span className="font-mono">{m.birthDate}</span>
+                        <span className="font-mono">{m.birthYear} г. р.</span>
                         <span className="mx-1.5" aria-hidden="true">
                           ·
                         </span>
@@ -277,7 +271,7 @@ export function TeamPage({ team }: TeamPageProps) {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs text-[#6B7280] font-mono tabular-nums">
-                      № {m.orderNumber} · {m.birthDate} ·{' '}
+                      № {m.orderNumber} · {m.birthYear} г. р. ·{' '}
                       <span
                         className={
                           m.squad === 'Основной состав'

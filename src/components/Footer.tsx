@@ -1,13 +1,15 @@
 import { PageId } from '../types/federation';
+import { ORGANIZATION, SOCIAL_LINKS } from '../data/siteConfig';
 import { FederationLogo } from './FederationLogo';
 import { NAV_ITEMS } from './Header';
 
 interface FooterProps {
   onNavigate: (page: PageId) => void;
-  onOpenAdmin: () => void;
+  onOpenAdmin?: () => void;
 }
 
 export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
+  const activeSocials = SOCIAL_LINKS.filter((item) => Boolean(item.url));
   const handleNav = (page: PageId) => {
     onNavigate(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -23,13 +25,14 @@ export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
               <FederationLogo compact />
             </div>
             <p className="text-sm text-[#D1D5DB] leading-6 max-w-md">
-              Республиканское общественное объединение «Федерация экипировочного и
-              классического пауэрлифтинга» (IPF Беларусь). Официальный представитель
-              Международной федерации пауэрлифтинга в Республике Беларусь.
+              {ORGANIZATION.fullName} ({ORGANIZATION.brandTag}). Официальный
+              представитель Международной федерации пауэрлифтинга в Республике Беларусь.
             </p>
             <div className="text-xs text-[#9CA3AF] space-y-1">
-              <p>220073, Республика Беларусь, г. Минск, ул. Гусовского, д. 2, пом. 35</p>
-              <p>УНП 805003737 · Зарегистрировано Минюстом РБ 08.06.2017</p>
+              <p>{ORGANIZATION.legalAddress}</p>
+              <p>
+                УНП {ORGANIZATION.unp} · {ORGANIZATION.registrationNote}
+              </p>
             </div>
           </div>
 
@@ -79,49 +82,39 @@ export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
               ОФИЦИАЛЬНЫЕ КАНАЛЫ
             </p>
             <div className="flex flex-col gap-2.5 text-sm">
-              <a
-                href="https://vk.com/roo_fekp"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#D1D5DB] hover:text-white transition-colors"
-              >
-                ВКонтакте — vk.com/roo_fekp
-              </a>
-              <a
-                href="https://www.instagram.com/"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#D1D5DB] hover:text-white transition-colors"
-              >
-                Instagram — @powerlifting.by
-              </a>
-              <a
-                href="https://www.youtube.com/"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#D1D5DB] hover:text-white transition-colors"
-              >
-                YouTube — трансляции соревнований
-              </a>
+              {activeSocials.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#D1D5DB] hover:text-white transition-colors"
+                >
+                  {item.footerLabel}
+                </a>
+              ))}
             </div>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="text-xs text-[#9CA3AF] hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
-              >
-                Управление контентом (Админ-панель и JSON)
-              </button>
-            </div>
+            {import.meta.env.DEV && onOpenAdmin && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="text-xs text-[#9CA3AF] hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
+                >
+                  Управление контентом (Админ-панель и JSON)
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#9CA3AF]">
           <p>
-            © 2026 РОО «Федерация экипировочного и классического пауэрлифтинга». Все права
-            защищены.
+            © {ORGANIZATION.copyrightYear} {ORGANIZATION.shortName}. Все права защищены.
           </p>
-          <p className="font-mono text-[#6B7280]">powerlifting.by · IPF Беларусь</p>
+          <p className="font-mono text-[#6B7280]">
+            {ORGANIZATION.domain} · {ORGANIZATION.brandTag}
+          </p>
         </div>
       </div>
     </footer>

@@ -3,13 +3,7 @@ import { Calendar, Download, ExternalLink, MapPin, RotateCcw, Search } from 'luc
 import { CalendarEvent, Discipline } from '../types/federation';
 import { TOURNAMENT_REGISTRATION_URL } from '../data/calendarData';
 import { CALENDAR_2027_PDF_URL } from '../data/documentsData';
-
-const DISCIPLINES: Discipline[] = [
-  'Классический пауэрлифтинг',
-  'Экипировочный пауэрлифтинг',
-  'Классический жим штанги лёжа',
-  'Экипировочный жим штанги лёжа',
-];
+import { DISCIPLINES } from '../data/siteConfig';
 
 interface CalendarPageProps {
   events: CalendarEvent[];
