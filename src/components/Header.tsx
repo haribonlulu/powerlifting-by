@@ -28,6 +28,7 @@ export const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: 'calendar', label: 'Календарь мероприятий' },
   { id: 'protocols', label: 'Протоколы соревнований' },
   { id: 'records', label: 'Рекорды' },
+  { id: 'calculator', label: 'Калькулятор IPF GL' },
   { id: 'partners', label: 'Партнеры' },
   { id: 'contacts', label: 'Контакты' },
   { id: 'team', label: 'Состав сборной команды' },
@@ -185,13 +186,13 @@ export function Header({
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
       {/* Upper Brand + Global Search + Socials Row */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-4 lg:gap-8">
         <button
           type="button"
           onClick={() => handleNavClick('home')}
           className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E] rounded cursor-pointer shrink-0"
         >
-          <FederationLogo />
+          <FederationLogo logoSrc="/images/ipf-belarus-logo.png" />
         </button>
 
         {/* Desktop Global Search */}
@@ -441,7 +442,7 @@ export function Header({
         </div>
       </div>
 
-      {/* Horizontal Main Navigation Bar (7 exact sections) */}
+      {/* Horizontal Main Navigation Bar (8 sections) */}
       <div className="hidden lg:block border-t border-[#F3F4F6] bg-[#111827]">
         <nav
           aria-label="Главное меню федерации"
@@ -455,7 +456,7 @@ export function Header({
                 type="button"
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative py-3.5 px-2.5 text-[13px] font-medium tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative py-3.5 px-1 xl:px-2.5 text-xs xl:text-[13px] font-medium xl:tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'text-white'
                     : 'text-[#D1D5DB] hover:text-white'

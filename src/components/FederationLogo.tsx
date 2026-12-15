@@ -25,7 +25,7 @@ export function FederationLogo({
           className={
             compact
               ? 'h-9 sm:h-10 w-auto max-w-[190px] object-contain shrink-0'
-              : 'h-9 sm:h-11 w-auto max-w-[170px] sm:max-w-[210px] object-contain shrink-0'
+              : 'h-14 sm:h-[72px] w-auto object-contain shrink-0'
           }
         />
       ) : (

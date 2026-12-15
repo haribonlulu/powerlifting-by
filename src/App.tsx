@@ -19,6 +19,7 @@ import { HomePage } from './pages/HomePage';
 import { CalendarPage } from './pages/CalendarPage';
 import { ProtocolsPage } from './pages/ProtocolsPage';
 import { RecordsPage } from './pages/RecordsPage';
+import { CalculatorPage } from './pages/CalculatorPage';
 import { TeamPage } from './pages/TeamPage';
 import { PartnersPage } from './pages/PartnersPage';
 import { ContactsPage } from './pages/ContactsPage';
@@ -126,6 +127,7 @@ export default function App() {
           />
         )}
         {activePage === 'records' && <RecordsPage records={data.records} />}
+        {activePage === 'calculator' && <CalculatorPage />}
         {activePage === 'partners' && (
           <PartnersPage partners={data.partners} onNavigate={setActivePage} />
         )}

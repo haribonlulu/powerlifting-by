@@ -3,6 +3,7 @@ export type PageId =
   | 'calendar'
   | 'protocols'
   | 'records'
+  | 'calculator'
   | 'partners'
   | 'contacts'
   | 'team';
