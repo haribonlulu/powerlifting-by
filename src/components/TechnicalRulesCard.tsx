@@ -1,11 +1,13 @@
-import { BookOpen, ExternalLink } from 'lucide-react';
+import { BookOpen, Download, ExternalLink } from 'lucide-react';
 import { TECHNICAL_RULES_2026_DOC } from '../data/documentsData';
+import type { PageId } from '../types/federation';
 
 interface TechnicalRulesCardProps {
   compact?: boolean;
+  onNavigate?: (page: PageId) => void;
 }
 
-export function TechnicalRulesCard({ compact = false }: TechnicalRulesCardProps) {
+export function TechnicalRulesCard({ compact = false, onNavigate }: TechnicalRulesCardProps) {
   return (
     <div
       className={`bg-white border border-[#E5E7EB] rounded-lg flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${
@@ -36,16 +38,37 @@ export function TechnicalRulesCard({ compact = false }: TechnicalRulesCardProps)
         </div>
       </div>
 
-      <div className="shrink-0 flex items-center">
-        <a
-          href={TECHNICAL_RULES_2026_DOC.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0"
-        >
-          <span>{TECHNICAL_RULES_2026_DOC.ctaLabel}</span>
-          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-        </a>
+      <div className="shrink-0 flex flex-col items-stretch gap-2">
+        {onNavigate ? (
+          <>
+            <button
+              type="button"
+              onClick={() => onNavigate('technical-rules')}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>{TECHNICAL_RULES_2026_DOC.ctaLabel}</span>
+            </button>
+            <a
+              href={TECHNICAL_RULES_2026_DOC.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#6B7280] hover:text-[#C8102E] transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Скачать PDF документа
+            </a>
+          </>
+        ) : (
+          <a
+            href={TECHNICAL_RULES_2026_DOC.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>{TECHNICAL_RULES_2026_DOC.ctaLabel}</span>
+            <ExternalLink className="w-4 h-4" aria-hidden="true" />
+          </a>
+        )}
       </div>
     </div>
   );

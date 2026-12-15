@@ -39,18 +39,7 @@ export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
               РАЗДЕЛЫ САЙТА
             </p>
             <nav aria-label="Навигация в подвале" className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4">
-              {NAV_ITEMS.map((item) =>
-                item.href ? (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-left text-sm text-[#D1D5DB] hover:text-white transition-colors"
-                  >
-                    {item.label} (PDF)
-                  </a>
-                ) : (
+              {NAV_ITEMS.map((item) => (
                   <button
                     key={item.id}
                     type="button"
@@ -59,7 +48,7 @@ export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
                   >
                     {item.label}
                   </button>
-                ),
+                )
               )}
             </nav>
           </div>

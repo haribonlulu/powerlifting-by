@@ -285,7 +285,7 @@ export function HomePage({
           </span>
         </div>
 
-        <TechnicalRulesCard />
+        <TechnicalRulesCard onNavigate={onNavigate} />
       </section>
 
       {/* 3. Latest Protocols */}

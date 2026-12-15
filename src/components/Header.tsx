@@ -28,10 +28,8 @@ import {
 import { FederationLogo } from './FederationLogo';
 
 export interface NavItem {
-  id: PageId | 'doc-normatives' | 'doc-technical-rules' | 'doc-team';
+  id: PageId;
   label: string;
-  /** Документные пункты: вместо отдельной страницы-нарисовки открывается PDF. */
-  href?: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -39,24 +37,18 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'calendar', label: 'Календарь' },
   { id: 'protocols', label: 'Протоколы' },
   { id: 'records', label: 'Рекорды' },
-  {
-    id: 'doc-normatives',
-    label: 'Нормативы ФЭКП',
-    href: NORMATIVY_FEKP_2026_PDF_URL,
-  },
-  {
-    id: 'doc-technical-rules',
-    label: 'Технические правила',
-    href: TECHNICAL_RULES_2026_PDF_URL,
-  },
+  { id: 'normatives', label: 'Нормативы ФЭКП' },
+  { id: 'technical-rules', label: 'Технические правила' },
   { id: 'calculator', label: 'Калькулятор IPF GL' },
   { id: 'contacts', label: 'Контакты' },
-  {
-    id: 'doc-team',
-    label: 'Состав сборной команды',
-    href: TEAM_2026_ORDER_PDF_URL,
-  },
+  { id: 'team', label: 'Состав сборной команды' },
 ];
+
+const OFFICIAL_DOC_PAGES: Record<string, PageId> = {
+  'normativy-fekp-2026': 'normatives',
+  'technical-rules-2026': 'technical-rules',
+  'team-order-2026': 'team',
+};
 
 interface HeaderProps {
   activePage: PageId;
@@ -264,34 +256,16 @@ export function Header({
                       <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
                         Разделы сайта
                       </p>
-                      {searchResults.pages.map((p) =>
-                        p.href ? (
-                          <a
-                            key={p.id}
-                            href={p.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => {
-                              setSearchFocused(false);
-                              setQuery('');
-                            }}
-                            className="w-full text-left px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F9FAFB] rounded-md block"
-                          >
-                            {p.label} (PDF)
-                          </a>
-                        ) : (
+                      {searchResults.pages.map((p) => (
                           <button
                             key={p.id}
                             type="button"
-                            onClick={() => {
-                              handleNavClick(p.id as PageId);
-                              setQuery('');
-                            }}
+                            onClick={() => { handleNavClick(p.id as PageId); setQuery(''); }}
                             className="w-full text-left px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F9FAFB] rounded-md cursor-pointer"
                           >
                             {p.label}
                           </button>
-                        ),
+                        )
                       )}
                     </div>
                   )}
@@ -299,17 +273,9 @@ export function Header({
                   {searchResults.officialDocs.length > 0 && (
                     <div className="p-2">
                       <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
-                        Официальные документы (PDF)
+                        Официальные документы
                       </p>
-                      {searchResults.officialDocs.map((doc) => (
-                        <a
-                          key={doc.id}
-                          href={doc.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setSearchFocused(false)}
-                          className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
-                        >
+                      {searchResults.officialDocs.map((doc) => { const page = OFFICIAL_DOC_PAGES[doc.id]; const content = (<>
                           <BookOpen
                             className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
                             aria-hidden="true"
@@ -320,8 +286,7 @@ export function Header({
                             </p>
                             <p className="text-xs text-[#6B7280] mt-0.5">{doc.meta}</p>
                           </div>
-                        </a>
-                      ))}
+                        </>); return page ? (<button key={doc.id} type="button" onClick={() => { handleNavClick(page); setSearchFocused(false); setQuery(''); }} className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5 cursor-pointer">{content}</button>) : (<a key={doc.id} href={doc.url} target="_blank" rel="noopener noreferrer" onClick={() => setSearchFocused(false)} className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5">{content}</a>); })}
                     </div>
                   )}
 
@@ -490,21 +455,6 @@ export function Header({
           className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-1 xl:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {NAV_ITEMS.map((item) => {
-            if (item.href) {
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`${item.label} — открыть документ (PDF)`}
-                  className="relative py-3.5 px-1 xl:px-1.5 2xl:px-2.5 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide transition-colors whitespace-nowrap shrink-0 text-[#D1D5DB] hover:text-white inline-flex items-center gap-1"
-                >
-                  <span>{item.label}</span>
-                  <FileText className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
-                </a>
-              );
-            }
             const isActive = activePage === item.id;
             return (
               <button
@@ -582,21 +532,6 @@ export function Header({
 
           <nav className="grid grid-cols-1 divide-y divide-[#F3F4F6]">
             {NAV_ITEMS.map((item) => {
-              if (item.href) {
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="py-3 text-left text-sm font-medium transition-colors text-[#111827] hover:text-[#C8102E] flex items-center gap-2"
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-xs font-semibold text-[#C8102E]">PDF</span>
-                  </a>
-                );
-              }
               const isActive = activePage === item.id;
               return (
                 <button

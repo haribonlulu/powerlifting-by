@@ -21,10 +21,12 @@ import { ProtocolsPage } from './pages/ProtocolsPage';
 import { RecordsPage } from './pages/RecordsPage';
 import { CalculatorPage } from './pages/CalculatorPage';
 import { TeamPage } from './pages/TeamPage';
+import NormativesPage from './pages/NormativesPage';
+import TechnicalRulesPage from './pages/TechnicalRulesPage';
 import { PartnersPage } from './pages/PartnersPage';
 import { ContactsPage } from './pages/ContactsPage';
 
-const STORAGE_KEY = 'ipf_belarus_federation_data_v4';
+const STORAGE_KEY = 'ipf_belarus_federation_data_v5';
 
 const DEFAULT_DATA: FederationDataStore = {
   calendar: INITIAL_CALENDAR,
@@ -132,7 +134,9 @@ export default function App() {
           <PartnersPage partners={data.partners} onNavigate={setActivePage} />
         )}
         {activePage === 'contacts' && <ContactsPage />}
-        {activePage === 'team' && <TeamPage team={data.team} />}
+        {activePage === 'normatives' && <NormativesPage />}
+      {activePage === 'technical-rules' && <TechnicalRulesPage />}
+      {activePage === 'team' && <TeamPage team={data.team} />}
       </main>
 
       <Footer
