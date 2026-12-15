@@ -1,8 +1,8 @@
 export const CALENDAR_2027_PDF_URL =
-  '/assets/aistudio/PROEKT_kalendarya_sorevnovaniy-2027_f501961a.pdf';
+  '/docs/kalendar-sorevnovaniy-2027.pdf';
 
 export const TECHNICAL_RULES_2026_PDF_URL =
-  '/assets/aistudio/Tekhnicheskie_pravila-2026.pdf';
+  '/docs/tekhnicheskie-pravila-2026.pdf';
 
 export interface OfficialDocumentInfo {
   id: string;
@@ -12,7 +12,8 @@ export interface OfficialDocumentInfo {
   meta: string;
   description: string;
   ctaLabel: string;
-  url: string;
+  url?: string;
+  statusNote?: string;
 }
 
 export const TECHNICAL_RULES_2026_DOC: OfficialDocumentInfo = {
@@ -40,7 +41,7 @@ export const CALENDAR_2027_DOC: OfficialDocumentInfo = {
 };
 
 export const TEAM_2026_ORDER_PDF_URL =
-  '/assets/aistudio/Spiski_sbornoy-2026-2.pdf';
+  '/docs/spiski-sbornoy-2026.pdf';
 
 export const TEAM_2026_ORDER_DOC: OfficialDocumentInfo = {
   id: 'doc-team-order-2026',
@@ -54,17 +55,18 @@ export const TEAM_2026_ORDER_DOC: OfficialDocumentInfo = {
   url: TEAM_2026_ORDER_PDF_URL,
 };
 
-export const NORMATIVY_FEKP_2026_PDF_URL =
-  '/assets/aistudio/NORMATIVY_FEKP_s_03_10_2026.pdf';
+// TODO: уточнить данные — добавить файл нормативов в public/docs/ и вернуть путь (оригинал NORMATIVY_FEKP_s_03_10_2026.pdf отсутствует).
+export const NORMATIVY_FEKP_2026_PDF_URL: string | undefined = undefined;
 
 export const NORMATIVY_FEKP_2026_DOC: OfficialDocumentInfo = {
   id: 'doc-normatives-fekp-2026',
   title: 'Нормативы ФЭКП (PDF)',
   shortTitle: 'Нормативы ФЭКП',
   kicker: 'Разрядные нормативы · ФЭКП',
-  meta: '2 стр. · PDF · РОО ФЭКП',
+  meta: 'Документ готовится к публикации',
   description:
     'Таблицы разрядных нормативов ФЭКП для женщин и мужчин: классическое и экипировочное троеборье и жим штанги лёжа по весовым категориям, разряды МСМК, МС, КМС, I, II, III.',
-  ctaLabel: 'Смотреть / скачать нормативы (PDF)',
+  ctaLabel: 'Документ готовится к публикации',
   url: NORMATIVY_FEKP_2026_PDF_URL,
+  statusNote: 'Документ готовится к публикации',
 };

@@ -1,20 +1,40 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Сайт РОО «Федерация экипировочного и классического пауэрлифтинга» (IPF Беларусь)
 
-# Run and deploy your AI Studio app
+Официальное веб-приложение Республиканского общественного объединения «Федерация экипировочного и классического пауэрлифтинга» (`powerlifting.by`).
 
-This contains everything you need to run your app locally.
+## Технологический стек
 
-View your app in AI Studio: https://ai.studio/apps/01ebf80d-9f62-497d-bf87-8006f3a996fb
+- **UI:** React 19, TypeScript 7
+- **Сборка:** Vite 8 (`@vitejs/plugin-react`)
+- **Стилизация:** Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Иконки:** `lucide-react`
 
-## Run Locally
+## Структура проекта
 
-**Prerequisites:**  Node.js
+- `src/` — исходный код приложения (страницы, компоненты, данные, типы, утилиты расчёта IPF GL)
+- `public/images/` — логотипы и изображения слайдера/галереи
+- `public/docs/` — официальные PDF-документы федерации
 
+## Локальный запуск и сборка
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Требуется Node.js 20+.
+
+```bash
+# Установка зависимостей
+npm install
+
+# Запуск dev-сервера (порт 3000)
+npm run dev
+
+# Проверка типов TypeScript
+npm run lint
+
+# Продакшен-сборка в каталог dist/
+npm run build
+
+# Локальный предпросмотр собранного приложения
+npm run preview
+
+# Очистка каталога dist/
+npm run clean
+```

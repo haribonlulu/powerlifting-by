@@ -32,6 +32,7 @@ export interface NavItem {
   label: string;
   /** Документные пункты: вместо отдельной страницы-нарисовки открывается PDF. */
   href?: string;
+  unavailableNote?: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -43,6 +44,7 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'doc-normatives',
     label: 'Нормативы ФЭКП',
     href: NORMATIVY_FEKP_2026_PDF_URL,
+    unavailableNote: NORMATIVY_FEKP_2026_DOC.statusNote,
   },
   {
     id: 'doc-technical-rules',
@@ -279,6 +281,14 @@ export function Header({
                           >
                             {p.label} (PDF)
                           </a>
+                        ) : p.unavailableNote ? (
+                          <div
+                            key={p.id}
+                            aria-disabled="true"
+                            className="w-full text-left px-2.5 py-2 text-sm text-[#6B7280] rounded-md cursor-not-allowed"
+                          >
+                            {p.label} — {p.unavailableNote}
+                          </div>
                         ) : (
                           <button
                             key={p.id}
@@ -301,27 +311,48 @@ export function Header({
                       <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
                         Официальные документы (PDF)
                       </p>
-                      {searchResults.officialDocs.map((doc) => (
-                        <a
-                          key={doc.id}
-                          href={doc.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setSearchFocused(false)}
-                          className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
-                        >
-                          <BookOpen
-                            className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm text-[#111827] leading-snug">
-                              {doc.title}
-                            </p>
-                            <p className="text-xs text-[#6B7280] mt-0.5">{doc.meta}</p>
+                      {searchResults.officialDocs.map((doc) =>
+                        doc.url ? (
+                          <a
+                            key={doc.id}
+                            href={doc.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setSearchFocused(false)}
+                            className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
+                          >
+                            <BookOpen
+                              className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <div className="min-w-0">
+                              <p className="text-sm text-[#111827] leading-snug">
+                                {doc.title}
+                              </p>
+                              <p className="text-xs text-[#6B7280] mt-0.5">{doc.meta}</p>
+                            </div>
+                          </a>
+                        ) : (
+                          <div
+                            key={doc.id}
+                            aria-disabled="true"
+                            className="w-full text-left px-2.5 py-2 rounded-md flex items-start gap-2.5 opacity-75 cursor-not-allowed"
+                          >
+                            <BookOpen
+                              className="w-4 h-4 text-[#6B7280] mt-0.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <div className="min-w-0">
+                              <p className="text-sm text-[#4B5563] leading-snug">
+                                {doc.title}
+                              </p>
+                              <p className="text-xs text-[#6B7280] mt-0.5">
+                                {doc.statusNote ?? doc.meta}
+                              </p>
+                            </div>
                           </div>
-                        </a>
-                      ))}
+                        ),
+                      )}
                     </div>
                   )}
 
@@ -505,6 +536,20 @@ export function Header({
                 </a>
               );
             }
+            if (item.unavailableNote) {
+              return (
+                <span
+                  key={item.id}
+                  aria-disabled="true"
+                  title={`${item.label} — ${item.unavailableNote}`}
+                  className="relative py-3.5 px-1 xl:px-1.5 2xl:px-2.5 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide whitespace-nowrap shrink-0 text-[#9CA3AF] cursor-not-allowed inline-flex items-center gap-1"
+                >
+                  <span>{item.label}</span>
+                  <FileText className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+                  <span className="sr-only"> ({item.unavailableNote})</span>
+                </span>
+              );
+            }
             const isActive = activePage === item.id;
             return (
               <button
@@ -595,6 +640,18 @@ export function Header({
                     <span>{item.label}</span>
                     <span className="text-xs font-semibold text-[#C8102E]">PDF</span>
                   </a>
+                );
+              }
+              if (item.unavailableNote) {
+                return (
+                  <div
+                    key={item.id}
+                    aria-disabled="true"
+                    className="py-3 text-left text-sm font-medium text-[#6B7280] flex flex-wrap items-center justify-between gap-2 cursor-not-allowed"
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-xs font-normal text-[#6B7280]">{item.unavailableNote}</span>
+                  </div>
                 );
               }
               const isActive = activePage === item.id;

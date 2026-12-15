@@ -50,6 +50,15 @@ export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
                   >
                     {item.label} (PDF)
                   </a>
+                ) : item.unavailableNote ? (
+                  <span
+                    key={item.id}
+                    aria-disabled="true"
+                    className="text-left text-sm text-[#9CA3AF] cursor-not-allowed"
+                  >
+                    {item.label}
+                    <span className="block text-xs">({item.unavailableNote})</span>
+                  </span>
                 ) : (
                   <button
                     key={item.id}

@@ -1,6 +1,0 @@
-{
-  "name": "Ментор HTTPS для powerlifting.by",
-  "description": "Пошаговый технический ментор и локальный анализатор кода с защитой паролей для исправления ошибки Mixed Content на Moguta.CMS (сборка 1703.by).",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
