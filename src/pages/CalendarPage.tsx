@@ -87,7 +87,7 @@ export function CalendarPage({ events }: CalendarPageProps) {
             href={CALENDAR_2027_PDF_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-md border border-[#D1D5DB] bg-white text-[#111827] hover:border-[#111827] hover:bg-[#F9FAFB] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-md border border-[#D1D5DB] bg-white text-[#111827] hover:border-[#111827] hover:bg-[#F9FAFB] transition-colors max-w-full text-center sm:whitespace-nowrap shrink-0"
           >
             <Download className="w-4 h-4 text-[#C8102E]" aria-hidden="true" />
             <span>Скачать проект календаря 2027 (PDF)</span>
@@ -252,7 +252,7 @@ export function CalendarPage({ events }: CalendarPageProps) {
                 <div className="lg:col-span-7 space-y-2">
                   <h2 className="text-base sm:text-lg font-semibold text-[#111827] leading-snug">
                     {ev.orderNumber ? (
-                      <span className="font-mono text-sm text-[#9CA3AF] mr-2 tabular-nums">
+                      <span className="font-mono text-sm text-[#6B7280] mr-2 tabular-nums">
                         {String(ev.orderNumber).padStart(2, '0')}
                       </span>
                     ) : null}
@@ -284,7 +284,7 @@ export function CalendarPage({ events }: CalendarPageProps) {
                     >
                       {ev.status}
                     </span>
-                    <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
+                    <span className="font-mono text-xs text-[#6B7280] tabular-nums">
                       Проект {ev.year}
                     </span>
                   </div>

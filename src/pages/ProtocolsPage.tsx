@@ -103,7 +103,7 @@ export function ProtocolsPage({
       </div>
 
       {/* Official Technical Rules 2026 Document Block */}
-      <TechnicalRulesCard compact />
+      <TechnicalRulesCard compact headingLevel="h2" />
 
       {/* Category Subsections */}
       <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F3F4F6] rounded-lg w-fit max-w-full overflow-x-auto">

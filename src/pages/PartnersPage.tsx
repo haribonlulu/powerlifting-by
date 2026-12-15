@@ -1,12 +1,12 @@
 import { ArrowRight, ExternalLink } from 'lucide-react';
-import { PageId, PartnerItem } from '../types/federation';
+import { PartnerItem } from '../types/federation';
+import { getPageHash, handleSameRouteClick } from '../utils/router';
 
 interface PartnersPageProps {
   partners: PartnerItem[];
-  onNavigate: (page: PageId) => void;
 }
 
-export function PartnersPage({ partners, onNavigate }: PartnersPageProps) {
+export function PartnersPage({ partners }: PartnersPageProps) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       <div className="border-b border-[#E5E7EB] pb-6 space-y-2">
@@ -97,14 +97,14 @@ export function PartnersPage({ partners, onNavigate }: PartnersPageProps) {
             региональные предприятия и спонсоров республиканских чемпионатов Беларуси.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('contacts')}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        <a
+          href={getPageHash('contacts')}
+          onClick={(e) => handleSameRouteClick(e, 'contacts')}
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0"
         >
           <span>Связаться с федерацией</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </button>
+        </a>
       </div>
     </div>
   );

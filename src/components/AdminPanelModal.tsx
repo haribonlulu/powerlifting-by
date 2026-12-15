@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   Copy,
@@ -107,6 +107,23 @@ export function AdminPanelModal({
     'all' | 'protocols' | 'calendar' | 'records' | 'team' | 'partners'
   >('all');
   const [copiedJson, setCopiedJson] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -223,6 +240,9 @@ export function AdminPanelModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="w-full max-w-3xl bg-white rounded-lg border border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
@@ -304,10 +324,11 @@ export function AdminPanelModal({
           {tab === 'protocol' && (
             <form onSubmit={handleProtocolSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#374151] mb-1">
+                <label htmlFor="admin-p-title" className="block text-xs font-medium text-[#374151] mb-1">
                   Полное название протокола (как в архиве powerlifting.by) *
                 </label>
                 <input
+                  id="admin-p-title"
                   type="text"
                   required
                   value={pTitle}
@@ -319,10 +340,11 @@ export function AdminPanelModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-p-category" className="block text-xs font-medium text-[#374151] mb-1">
                     Подраздел
                   </label>
                   <select
+                    id="admin-p-category"
                     value={pCategory}
                     onChange={(e) => setPCategory(e.target.value as ProtocolCategory)}
                     className="w-full h-10 px-3 text-sm border border-[#D1D5DB] rounded-md bg-white"
@@ -336,10 +358,11 @@ export function AdminPanelModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-p-discipline" className="block text-xs font-medium text-[#374151] mb-1">
                     Дисциплина
                   </label>
                   <select
+                    id="admin-p-discipline"
                     value={pDiscipline}
                     onChange={(e) => setPDiscipline(e.target.value as Discipline)}
                     className="w-full h-10 px-3 text-sm border border-[#D1D5DB] rounded-md bg-white"
@@ -355,10 +378,11 @@ export function AdminPanelModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-p-city" className="block text-xs font-medium text-[#374151] mb-1">
                     Город
                   </label>
                   <input
+                    id="admin-p-city"
                     type="text"
                     value={pCity}
                     onChange={(e) => setPCity(e.target.value)}
@@ -366,10 +390,11 @@ export function AdminPanelModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-p-dates" className="block text-xs font-medium text-[#374151] mb-1">
                     Даты проведения
                   </label>
                   <input
+                    id="admin-p-dates"
                     type="text"
                     value={pDates}
                     onChange={(e) => setPDates(e.target.value)}
@@ -377,10 +402,11 @@ export function AdminPanelModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-p-year" className="block text-xs font-medium text-[#374151] mb-1">
                     Год
                   </label>
                   <input
+                    id="admin-p-year"
                     type="number"
                     value={pYear}
                     onChange={(e) => setPYear(e.target.value)}
@@ -391,10 +417,11 @@ export function AdminPanelModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-p-age-group" className="block text-xs font-medium text-[#374151] mb-1">
                     Возрастная категория
                   </label>
                   <select
+                    id="admin-p-age-group"
                     value={pAgeGroup}
                     onChange={(e) => setPAgeGroup(e.target.value as AgeGroup)}
                     className="w-full h-10 px-3 text-sm border border-[#D1D5DB] rounded-md bg-white"
@@ -408,10 +435,11 @@ export function AdminPanelModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-p-file-name" className="block text-xs font-medium text-[#374151] mb-1">
                     Имя файла PDF (или прямая HTTPS-ссылка)
                   </label>
                   <input
+                    id="admin-p-file-name"
                     type="text"
                     value={pFileName}
                     onChange={(e) => setPFileName(e.target.value)}
@@ -421,21 +449,25 @@ export function AdminPanelModal({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#374151] mb-1">
+                <label htmlFor="admin-p-url" className="block text-xs font-medium text-[#374151] mb-1">
                   Прямой URL на PDF (необязательно, например https://www.powerlifting.by/protocols/file.pdf)
                 </label>
                 <input
+                  id="admin-p-url"
                   type="url"
                   value={pUrl}
                   onChange={(e) => {
                     setPUrl(e.target.value);
                     if (pUrlError) setPUrlError(null);
                   }}
+                  aria-describedby={pUrlError ? 'admin-p-url-error' : undefined}
                   placeholder="https://www.powerlifting.by/protocols/..."
                   className="w-full h-10 px-3 text-sm font-mono border border-[#D1D5DB] rounded-md"
                 />
                 {pUrlError && (
-                  <p className="mt-1 text-xs text-[#C8102E]">{pUrlError}</p>
+                  <p id="admin-p-url-error" className="mt-1 text-xs text-[#C8102E]">
+                    {pUrlError}
+                  </p>
                 )}
               </div>
 
@@ -452,10 +484,11 @@ export function AdminPanelModal({
           {tab === 'calendar' && (
             <form onSubmit={handleCalendarSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#374151] mb-1">
+                <label htmlFor="admin-c-title" className="block text-xs font-medium text-[#374151] mb-1">
                   Название соревнования *
                 </label>
                 <input
+                  id="admin-c-title"
                   type="text"
                   required
                   value={cTitle}
@@ -467,10 +500,11 @@ export function AdminPanelModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-c-dates" className="block text-xs font-medium text-[#374151] mb-1">
                     Даты
                   </label>
                   <input
+                    id="admin-c-dates"
                     type="text"
                     value={cDates}
                     onChange={(e) => setCDates(e.target.value)}
@@ -478,10 +512,11 @@ export function AdminPanelModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-c-year" className="block text-xs font-medium text-[#374151] mb-1">
                     Год
                   </label>
                   <input
+                    id="admin-c-year"
                     type="number"
                     value={cYear}
                     onChange={(e) => setCYear(e.target.value)}
@@ -489,10 +524,11 @@ export function AdminPanelModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-c-city" className="block text-xs font-medium text-[#374151] mb-1">
                     Город
                   </label>
                   <input
+                    id="admin-c-city"
                     type="text"
                     value={cCity}
                     onChange={(e) => setCCity(e.target.value)}
@@ -503,10 +539,11 @@ export function AdminPanelModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-c-venue" className="block text-xs font-medium text-[#374151] mb-1">
                     Место проведения (зал / комплекс)
                   </label>
                   <input
+                    id="admin-c-venue"
                     type="text"
                     value={cVenue}
                     onChange={(e) => setCVenue(e.target.value)}
@@ -514,10 +551,11 @@ export function AdminPanelModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-c-discipline" className="block text-xs font-medium text-[#374151] mb-1">
                     Дисциплина
                   </label>
                   <select
+                    id="admin-c-discipline"
                     value={cDiscipline}
                     onChange={(e) => setCDiscipline(e.target.value as Discipline)}
                     className="w-full h-10 px-3 text-sm border border-[#D1D5DB] rounded-md bg-white"
@@ -533,10 +571,11 @@ export function AdminPanelModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-c-age-groups" className="block text-xs font-medium text-[#374151] mb-1">
                     Возрастные группы
                   </label>
                   <input
+                    id="admin-c-age-groups"
                     type="text"
                     value={cAgeGroups}
                     onChange={(e) => setCAgeGroups(e.target.value)}
@@ -544,10 +583,11 @@ export function AdminPanelModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-c-status" className="block text-xs font-medium text-[#374151] mb-1">
                     Статус
                   </label>
                   <select
+                    id="admin-c-status"
                     value={cStatus}
                     onChange={(e) =>
                       setCStatus(e.target.value as CalendarEvent['status'])
@@ -575,10 +615,11 @@ export function AdminPanelModal({
             <form onSubmit={handleRecordSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-discipline" className="block text-xs font-medium text-[#374151] mb-1">
                     Дисциплина
                   </label>
                   <select
+                    id="admin-r-discipline"
                     value={rDiscipline}
                     onChange={(e) => setRDiscipline(e.target.value as Discipline)}
                     className="w-full h-10 px-3 text-sm border border-[#D1D5DB] rounded-md bg-white"
@@ -591,10 +632,11 @@ export function AdminPanelModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-age-group" className="block text-xs font-medium text-[#374151] mb-1">
                     Возрастная группа
                   </label>
                   <select
+                    id="admin-r-age-group"
                     value={rAgeGroup}
                     onChange={(e) => setRAgeGroup(e.target.value as AgeGroup)}
                     className="w-full h-10 px-3 text-sm border border-[#D1D5DB] rounded-md bg-white"
@@ -610,10 +652,11 @@ export function AdminPanelModal({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-gender" className="block text-xs font-medium text-[#374151] mb-1">
                     Пол
                   </label>
                   <select
+                    id="admin-r-gender"
                     value={rGender}
                     onChange={(e) => {
                       const next = e.target.value as Gender;
@@ -627,10 +670,11 @@ export function AdminPanelModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-weight" className="block text-xs font-medium text-[#374151] mb-1">
                     Категория
                   </label>
                   <select
+                    id="admin-r-weight"
                     value={rWeightClass}
                     onChange={(e) => setRWeightClass(e.target.value)}
                     className="w-full h-10 px-2.5 text-sm font-mono border border-[#D1D5DB] rounded-md bg-white"
@@ -643,10 +687,11 @@ export function AdminPanelModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-lift" className="block text-xs font-medium text-[#374151] mb-1">
                     Упражнение
                   </label>
                   <select
+                    id="admin-r-lift"
                     value={rLift}
                     onChange={(e) => setRLift(e.target.value as LiftType)}
                     className="w-full h-10 px-2.5 text-sm border border-[#D1D5DB] rounded-md bg-white"
@@ -658,10 +703,11 @@ export function AdminPanelModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-result" className="block text-xs font-medium text-[#374151] mb-1">
                     Вес (кг) *
                   </label>
                   <input
+                    id="admin-r-result"
                     type="text"
                     required
                     value={rResultKg}
@@ -673,10 +719,11 @@ export function AdminPanelModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-athlete" className="block text-xs font-medium text-[#374151] mb-1">
                     Фамилия и имя спортсмена *
                   </label>
                   <input
+                    id="admin-r-athlete"
                     type="text"
                     required
                     value={rAthlete}
@@ -686,10 +733,11 @@ export function AdminPanelModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-birth-year" className="block text-xs font-medium text-[#374151] mb-1">
                     Год рождения
                   </label>
                   <input
+                    id="admin-r-birth-year"
                     type="number"
                     value={rBirthYear}
                     onChange={(e) => setRBirthYear(e.target.value)}
@@ -700,10 +748,11 @@ export function AdminPanelModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-region" className="block text-xs font-medium text-[#374151] mb-1">
                     Область / город
                   </label>
                   <input
+                    id="admin-r-region"
                     type="text"
                     value={rRegion}
                     onChange={(e) => setRRegion(e.target.value)}
@@ -711,10 +760,11 @@ export function AdminPanelModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-date" className="block text-xs font-medium text-[#374151] mb-1">
                     Дата установления
                   </label>
                   <input
+                    id="admin-r-date"
                     type="text"
                     value={rDate}
                     onChange={(e) => setRDate(e.target.value)}
@@ -722,10 +772,11 @@ export function AdminPanelModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#374151] mb-1">
+                  <label htmlFor="admin-r-location" className="block text-xs font-medium text-[#374151] mb-1">
                     Место (город)
                   </label>
                   <input
+                    id="admin-r-location"
                     type="text"
                     value={rLocation}
                     onChange={(e) => setRLocation(e.target.value)}

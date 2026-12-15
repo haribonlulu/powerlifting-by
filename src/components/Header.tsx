@@ -11,27 +11,31 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BelarusRecord,
+  CalendarEvent,
   FederationDataStore,
   PageId,
   ProtocolItem,
+  TeamMember,
 } from '../types/federation';
 import { TOURNAMENT_REGISTRATION_URL } from '../data/calendarData';
 import {
   CALENDAR_2027_DOC,
   NORMATIVY_FEKP_2026_DOC,
   NORMATIVY_FEKP_2026_PDF_URL,
+  OfficialDocumentInfo,
   TEAM_2026_ORDER_DOC,
-  TEAM_2026_ORDER_PDF_URL,
   TECHNICAL_RULES_2026_DOC,
   TECHNICAL_RULES_2026_PDF_URL,
 } from '../data/documentsData';
 import { SOCIAL_LINKS } from '../data/siteConfig';
+import { getPageHash, handleSameRouteClick } from '../utils/router';
 import { FederationLogo } from './FederationLogo';
 
 export interface NavItem {
-  id: PageId | 'doc-normatives' | 'doc-technical-rules' | 'doc-team';
+  id: PageId | 'doc-normatives' | 'doc-technical-rules';
   label: string;
-  /** Документные пункты: вместо отдельной страницы-нарисовки открывается PDF. */
+  /** Документные пункты: вместо раздела сайта открывается PDF. */
   href?: string;
   unavailableNote?: string;
 }
@@ -53,19 +57,273 @@ export const NAV_ITEMS: NavItem[] = [
     href: TECHNICAL_RULES_2026_PDF_URL,
   },
   { id: 'calculator', label: 'Калькулятор IPF GL' },
+  { id: 'team', label: 'Состав сборной' },
+  { id: 'partners', label: 'Партнёры' },
   { id: 'contacts', label: 'Контакты' },
-  {
-    id: 'doc-team',
-    label: 'Состав сборной команды',
-    href: TEAM_2026_ORDER_PDF_URL,
-  },
 ];
 
 interface HeaderProps {
   activePage: PageId;
   data: FederationDataStore;
-  onNavigate: (page: PageId) => void;
   onOpenProtocol: (protocol: ProtocolItem) => void;
+}
+
+interface SearchResultsPayload {
+  pages: NavItem[];
+  officialDocs: OfficialDocumentInfo[];
+  protocols: ProtocolItem[];
+  events: CalendarEvent[];
+  records: BelarusRecord[];
+  team: TeamMember[];
+  total: number;
+}
+
+interface SearchResultsListProps {
+  query: string;
+  results: SearchResultsPayload;
+  onSelectProtocol: (protocol: ProtocolItem) => void;
+  onClearAndClose: () => void;
+  onCloseKeepQuery: () => void;
+}
+
+function SearchResultsList({
+  query,
+  results,
+  onSelectProtocol,
+  onClearAndClose,
+  onCloseKeepQuery,
+}: SearchResultsListProps) {
+  if (results.total === 0) {
+    return (
+      <div
+        aria-live="polite"
+        className="px-4 py-5 text-sm text-[#6B7280] text-center"
+      >
+        По запросу «{query}» ничего не найдено. Попробуйте город (Минск, Гродно),
+        год (2023) или фамилию спортсмена.
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {results.pages.length > 0 && (
+        <div className="p-2">
+          <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
+            Разделы сайта
+          </p>
+          {results.pages.map((p) =>
+            p.href ? (
+              <a
+                key={p.id}
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onClearAndClose}
+                className="w-full text-left px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F9FAFB] rounded-md block"
+              >
+                {p.label} (PDF)
+              </a>
+            ) : p.unavailableNote ? (
+              <div
+                key={p.id}
+                aria-disabled="true"
+                className="w-full text-left px-2.5 py-2 text-sm text-[#6B7280] rounded-md cursor-not-allowed"
+              >
+                {p.label} — {p.unavailableNote}
+              </div>
+            ) : (
+              <a
+                key={p.id}
+                href={getPageHash(p.id as PageId)}
+                onClick={(e) => {
+                  handleSameRouteClick(e, p.id as PageId);
+                  onClearAndClose();
+                }}
+                className="w-full text-left px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F9FAFB] rounded-md block"
+              >
+                {p.label}
+              </a>
+            ),
+          )}
+        </div>
+      )}
+
+      {results.officialDocs.length > 0 && (
+        <div className="p-2">
+          <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
+            Официальные документы (PDF)
+          </p>
+          {results.officialDocs.map((doc) =>
+            doc.url ? (
+              <a
+                key={doc.id}
+                href={doc.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onCloseKeepQuery}
+                className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
+              >
+                <BookOpen
+                  className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="text-sm text-[#111827] leading-snug">
+                    {doc.title}
+                  </p>
+                  <p className="text-xs text-[#6B7280] mt-0.5">{doc.meta}</p>
+                </div>
+              </a>
+            ) : (
+              <div
+                key={doc.id}
+                aria-disabled="true"
+                className="w-full text-left px-2.5 py-2 rounded-md flex items-start gap-2.5 opacity-75 cursor-not-allowed"
+              >
+                <BookOpen
+                  className="w-4 h-4 text-[#6B7280] mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="text-sm text-[#4B5563] leading-snug">
+                    {doc.title}
+                  </p>
+                  <p className="text-xs text-[#6B7280] mt-0.5">
+                    {doc.statusNote ?? doc.meta}
+                  </p>
+                </div>
+              </div>
+            ),
+          )}
+        </div>
+      )}
+
+      {results.protocols.length > 0 && (
+        <div className="p-2">
+          <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
+            Протоколы соревнований
+          </p>
+          {results.protocols.map((prot) => (
+            <button
+              key={prot.id}
+              type="button"
+              onClick={() => {
+                onSelectProtocol(prot);
+                onCloseKeepQuery();
+              }}
+              className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5 cursor-pointer"
+            >
+              <FileText
+                className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="text-sm text-[#111827] line-clamp-2 leading-snug">
+                  {prot.title}
+                </p>
+                <p className="text-xs text-[#6B7280] mt-0.5">
+                  {prot.category} · {prot.city} · {prot.dates}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {results.events.length > 0 && (
+        <div className="p-2">
+          <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
+            Календарь мероприятий
+          </p>
+          {results.events.map((ev) => (
+            <a
+              key={ev.id}
+              href={getPageHash('calendar')}
+              onClick={(e) => {
+                handleSameRouteClick(e, 'calendar');
+                onClearAndClose();
+              }}
+              className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
+            >
+              <Calendar
+                className="w-4 h-4 text-[#374151] mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="text-sm text-[#111827] line-clamp-1">{ev.title}</p>
+                <p className="text-xs text-[#6B7280] mt-0.5">
+                  {ev.dates} · {ev.city} · {ev.discipline}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {results.records.length > 0 && (
+        <div className="p-2">
+          <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
+            Рекорды Беларуси
+          </p>
+          {results.records.map((rec) => (
+            <a
+              key={rec.id}
+              href={getPageHash('records')}
+              onClick={(e) => {
+                handleSameRouteClick(e, 'records');
+                onClearAndClose();
+              }}
+              className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
+            >
+              <Trophy
+                className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="text-sm text-[#111827]">
+                  {rec.athlete} — {rec.resultKg} кг ({rec.lift})
+                </p>
+                <p className="text-xs text-[#6B7280]">
+                  {rec.discipline} · {rec.weightClass}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {results.team.length > 0 && (
+        <div className="p-2">
+          <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
+            Состав сборной команды
+          </p>
+          {results.team.map((tm) => (
+            <a
+              key={tm.id}
+              href={getPageHash('team')}
+              onClick={(e) => {
+                handleSameRouteClick(e, 'team');
+                onClearAndClose();
+              }}
+              className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
+            >
+              <Users
+                className="w-4 h-4 text-[#374151] mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="text-sm text-[#111827]">{tm.fullName}</p>
+                <p className="text-xs text-[#6B7280]">
+                  {tm.squad} · {tm.region} · {tm.discipline}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+    </>
+  );
 }
 
 function renderSocialIcon(id: 'youtube' | 'instagram' | 'vk') {
@@ -118,7 +376,6 @@ function SocialLinks() {
 export function Header({
   activePage,
   data,
-  onNavigate,
   onOpenProtocol,
 }: HeaderProps) {
   const [query, setQuery] = useState('');
@@ -136,7 +393,34 @@ export function Header({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  const searchResults = useMemo(() => {
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!searchFocused) return;
+    const handleSearchEsc = (e: KeyboardEvent) => {
+      if (
+        e.key === 'Escape' &&
+        searchBoxRef.current &&
+        searchBoxRef.current.contains(document.activeElement)
+      ) {
+        e.preventDefault();
+        setSearchFocused(false);
+      }
+    };
+    window.addEventListener('keydown', handleSearchEsc);
+    return () => window.removeEventListener('keydown', handleSearchEsc);
+  }, [searchFocused]);
+
+  const searchResults = useMemo<SearchResultsPayload | null>(() => {
     const q = query.trim().toLowerCase();
     if (q.length < 2) return null;
 
@@ -205,24 +489,35 @@ export function Header({
     return { pages, officialDocs, protocols, events, records, team, total };
   }, [query, data]);
 
-  const handleNavClick = (page: PageId) => {
-    onNavigate(page);
+  const closeSearchAndClear = () => {
     setMobileMenuOpen(false);
     setSearchFocused(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setQuery('');
   };
+
+  const closeSearchKeepQuery = () => {
+    setMobileMenuOpen(false);
+    setSearchFocused(false);
+  };
+
+  const desktopDropdownOpen = Boolean(searchFocused && searchResults);
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
       {/* Upper Brand + Global Search + Socials Row */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-4 lg:gap-8">
-        <button
-          type="button"
-          onClick={() => handleNavClick('home')}
-          className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E] rounded cursor-pointer shrink-0"
+        <a
+          href={getPageHash('home')}
+          aria-label="На главную — РОО «ФЭКП»"
+          onClick={(e) => {
+            setMobileMenuOpen(false);
+            setSearchFocused(false);
+            handleSameRouteClick(e, 'home');
+          }}
+          className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E] rounded shrink-0"
         >
           <FederationLogo logoSrc="/images/ipf-belarus-logo.png" />
-        </button>
+        </a>
 
         {/* Desktop Global Search */}
         <div ref={searchBoxRef} className="hidden md:block relative flex-1 max-w-md">
@@ -239,9 +534,17 @@ export function Header({
                 setSearchFocused(true);
               }}
               onFocus={() => setSearchFocused(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  setSearchFocused(false);
+                }
+              }}
               placeholder="Поиск по протоколам, турнирам, рекордам..."
               aria-label="Сквозной поиск по сайту"
-              className="w-full h-10 pl-10 pr-9 text-sm bg-[#F9FAFB] border border-[#D1D5DB] rounded-md text-[#111827] placeholder:text-[#6B7280] focus:bg-white focus:outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-[#FEE2E2] transition-colors"
+              aria-expanded={desktopDropdownOpen}
+              aria-controls="desktop-search-results"
+              className="w-full h-10 pl-10 pr-9 text-sm bg-[#F9FAFB] border border-[#D1D5DB] rounded-md text-[#111827] placeholder:text-[#6B7280] focus:bg-white focus:outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-[#FEE2E2] transition-colors [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:hidden"
             />
             {query && (
               <button
@@ -255,236 +558,18 @@ export function Header({
             )}
           </div>
 
-          {searchFocused && searchResults && (
-            <div className="absolute left-0 right-0 mt-1.5 bg-white border border-[#E5E7EB] rounded-lg shadow-xl max-h-[70vh] overflow-y-auto z-50 divide-y divide-[#F3F4F6]">
-              {searchResults.total === 0 ? (
-                <div className="px-4 py-5 text-sm text-[#6B7280] text-center">
-                  По запросу «{query}» ничего не найдено. Попробуйте город (Минск, Гродно), год (2023) или фамилию спортсмена.
-                </div>
-              ) : (
-                <>
-                  {searchResults.pages.length > 0 && (
-                    <div className="p-2">
-                      <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
-                        Разделы сайта
-                      </p>
-                      {searchResults.pages.map((p) =>
-                        p.href ? (
-                          <a
-                            key={p.id}
-                            href={p.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => {
-                              setSearchFocused(false);
-                              setQuery('');
-                            }}
-                            className="w-full text-left px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F9FAFB] rounded-md block"
-                          >
-                            {p.label} (PDF)
-                          </a>
-                        ) : p.unavailableNote ? (
-                          <div
-                            key={p.id}
-                            aria-disabled="true"
-                            className="w-full text-left px-2.5 py-2 text-sm text-[#6B7280] rounded-md cursor-not-allowed"
-                          >
-                            {p.label} — {p.unavailableNote}
-                          </div>
-                        ) : (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => {
-                              handleNavClick(p.id as PageId);
-                              setQuery('');
-                            }}
-                            className="w-full text-left px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F9FAFB] rounded-md cursor-pointer"
-                          >
-                            {p.label}
-                          </button>
-                        ),
-                      )}
-                    </div>
-                  )}
-
-                  {searchResults.officialDocs.length > 0 && (
-                    <div className="p-2">
-                      <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
-                        Официальные документы (PDF)
-                      </p>
-                      {searchResults.officialDocs.map((doc) =>
-                        doc.url ? (
-                          <a
-                            key={doc.id}
-                            href={doc.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setSearchFocused(false)}
-                            className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
-                          >
-                            <BookOpen
-                              className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
-                              aria-hidden="true"
-                            />
-                            <div className="min-w-0">
-                              <p className="text-sm text-[#111827] leading-snug">
-                                {doc.title}
-                              </p>
-                              <p className="text-xs text-[#6B7280] mt-0.5">{doc.meta}</p>
-                            </div>
-                          </a>
-                        ) : (
-                          <div
-                            key={doc.id}
-                            aria-disabled="true"
-                            className="w-full text-left px-2.5 py-2 rounded-md flex items-start gap-2.5 opacity-75 cursor-not-allowed"
-                          >
-                            <BookOpen
-                              className="w-4 h-4 text-[#6B7280] mt-0.5 shrink-0"
-                              aria-hidden="true"
-                            />
-                            <div className="min-w-0">
-                              <p className="text-sm text-[#4B5563] leading-snug">
-                                {doc.title}
-                              </p>
-                              <p className="text-xs text-[#6B7280] mt-0.5">
-                                {doc.statusNote ?? doc.meta}
-                              </p>
-                            </div>
-                          </div>
-                        ),
-                      )}
-                    </div>
-                  )}
-
-                  {searchResults.protocols.length > 0 && (
-                    <div className="p-2">
-                      <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
-                        Протоколы соревнований
-                      </p>
-                      {searchResults.protocols.map((prot) => (
-                        <button
-                          key={prot.id}
-                          type="button"
-                          onClick={() => {
-                            onOpenProtocol(prot);
-                            setSearchFocused(false);
-                          }}
-                          className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5 cursor-pointer"
-                        >
-                          <FileText
-                            className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm text-[#111827] line-clamp-2 leading-snug">
-                              {prot.title}
-                            </p>
-                            <p className="text-xs text-[#6B7280] mt-0.5">
-                              {prot.category} · {prot.city} · {prot.dates}
-                            </p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {searchResults.events.length > 0 && (
-                    <div className="p-2">
-                      <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
-                        Календарь мероприятий
-                      </p>
-                      {searchResults.events.map((ev) => (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          onClick={() => {
-                            handleNavClick('calendar');
-                            setQuery('');
-                          }}
-                          className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5 cursor-pointer"
-                        >
-                          <Calendar
-                            className="w-4 h-4 text-[#374151] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm text-[#111827] line-clamp-1">
-                              {ev.title}
-                            </p>
-                            <p className="text-xs text-[#6B7280] mt-0.5">
-                              {ev.dates} · {ev.city} · {ev.discipline}
-                            </p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {searchResults.records.length > 0 && (
-                    <div className="p-2">
-                      <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
-                        Рекорды Беларуси
-                      </p>
-                      {searchResults.records.map((rec) => (
-                        <button
-                          key={rec.id}
-                          type="button"
-                          onClick={() => {
-                            handleNavClick('records');
-                            setQuery('');
-                          }}
-                          className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5 cursor-pointer"
-                        >
-                          <Trophy
-                            className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm text-[#111827]">
-                              {rec.athlete} — {rec.resultKg} кг ({rec.lift})
-                            </p>
-                            <p className="text-xs text-[#6B7280]">
-                              {rec.discipline} · {rec.weightClass}
-                            </p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {searchResults.team.length > 0 && (
-                    <div className="p-2">
-                      <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
-                        Состав сборной команды
-                      </p>
-                      {searchResults.team.map((tm) => (
-                        <button
-                          key={tm.id}
-                          type="button"
-                          onClick={() => {
-                            handleNavClick('team');
-                            setQuery('');
-                          }}
-                          className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5 cursor-pointer"
-                        >
-                          <Users
-                            className="w-4 h-4 text-[#374151] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm text-[#111827]">{tm.fullName}</p>
-                            <p className="text-xs text-[#6B7280]">
-                              {tm.squad} · {tm.region} · {tm.discipline}
-                            </p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
+          {desktopDropdownOpen && searchResults && (
+            <div
+              id="desktop-search-results"
+              className="absolute left-0 right-0 mt-1.5 bg-white border border-[#E5E7EB] rounded-lg shadow-xl max-h-[70vh] overflow-y-auto z-50 divide-y divide-[#F3F4F6]"
+            >
+              <SearchResultsList
+                query={query}
+                results={searchResults}
+                onSelectProtocol={onOpenProtocol}
+                onClearAndClose={closeSearchAndClear}
+                onCloseKeepQuery={closeSearchKeepQuery}
+              />
             </div>
           )}
         </div>
@@ -508,6 +593,8 @@ export function Header({
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
             className="lg:hidden w-10 h-10 inline-flex items-center justify-center rounded-md border border-[#E5E7EB] text-[#111827] hover:bg-[#F9FAFB] cursor-pointer"
           >
@@ -520,7 +607,7 @@ export function Header({
       <div className="hidden lg:block border-t border-[#F3F4F6] bg-[#111827]">
         <nav
           aria-label="Главное меню федерации"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-1 xl:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-1 xl:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {NAV_ITEMS.map((item) => {
             if (item.href) {
@@ -531,7 +618,7 @@ export function Header({
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`${item.label} — открыть документ (PDF)`}
-                  className="relative py-3.5 px-1 xl:px-1.5 2xl:px-2.5 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide transition-colors whitespace-nowrap shrink-0 text-[#D1D5DB] hover:text-white inline-flex items-center gap-1"
+                  className="relative py-3.5 px-1 xl:px-1.5 2xl:px-2 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide transition-colors whitespace-nowrap shrink-0 text-[#D1D5DB] hover:text-white inline-flex items-center gap-1"
                 >
                   <span>{item.label}</span>
                   <FileText className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
@@ -544,7 +631,7 @@ export function Header({
                   key={item.id}
                   aria-disabled="true"
                   title={`${item.label} — ${item.unavailableNote}`}
-                  className="relative py-3.5 px-1 xl:px-1.5 2xl:px-2.5 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide whitespace-nowrap shrink-0 text-[#9CA3AF] cursor-not-allowed inline-flex items-center gap-1"
+                  className="relative py-3.5 px-1 xl:px-1.5 2xl:px-2 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide whitespace-nowrap shrink-0 text-[#9CA3AF] cursor-not-allowed inline-flex items-center gap-1"
                 >
                   <span>{item.label}</span>
                   <FileText className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
@@ -552,14 +639,18 @@ export function Header({
                 </span>
               );
             }
-            const isActive = activePage === item.id;
+            const pageId = item.id as PageId;
+            const isActive = activePage === pageId;
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => handleNavClick(item.id as PageId)}
+                href={getPageHash(pageId)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative py-3.5 px-1 xl:px-1.5 2xl:px-2.5 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                onClick={(e) => {
+                  setSearchFocused(false);
+                  handleSameRouteClick(e, pageId);
+                }}
+                className={`relative py-3.5 px-1 xl:px-1.5 2xl:px-2 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide transition-colors whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'text-white'
                     : 'text-[#D1D5DB] hover:text-white'
@@ -572,7 +663,7 @@ export function Header({
                     aria-hidden="true"
                   />
                 )}
-              </button>
+              </a>
             );
           })}
         </nav>
@@ -580,7 +671,10 @@ export function Header({
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 space-y-4 shadow-lg">
+        <div
+          id="mobile-nav-drawer"
+          className="lg:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 space-y-4 shadow-lg"
+        >
           {/* Mobile Search */}
           <div className="relative">
             <Search
@@ -592,42 +686,37 @@ export function Header({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Поиск по сайту..."
-              className="w-full h-10 pl-10 pr-4 text-sm bg-[#F9FAFB] border border-[#D1D5DB] rounded-md text-[#111827] focus:bg-white focus:outline-none focus:border-[#C8102E]"
+              aria-label="Поиск по сайту"
+              className="w-full h-10 pl-10 pr-9 text-sm bg-[#F9FAFB] border border-[#D1D5DB] rounded-md text-[#111827] focus:bg-white focus:outline-none focus:border-[#C8102E] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:hidden"
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Очистить поиск"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#6B7280] hover:text-[#111827] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
-          {searchResults && searchResults.total > 0 && (
-            <div className="border border-[#E5E7EB] rounded-md divide-y divide-[#F3F4F6] max-h-56 overflow-y-auto">
-              {searchResults.protocols.map((prot) => (
-                <button
-                  key={prot.id}
-                  type="button"
-                  onClick={() => {
-                    onOpenProtocol(prot);
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs text-[#111827] hover:bg-[#F9FAFB] cursor-pointer"
-                >
-                  Протокол: {prot.title}
-                </button>
-              ))}
-              {searchResults.events.map((ev) => (
-                <button
-                  key={ev.id}
-                  type="button"
-                  onClick={() => {
-                    handleNavClick('calendar');
-                    setQuery('');
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs text-[#111827] hover:bg-[#F9FAFB] cursor-pointer"
-                >
-                  Календарь: {ev.title} ({ev.dates})
-                </button>
-              ))}
+          {searchResults && (
+            <div className="border border-[#E5E7EB] rounded-md divide-y divide-[#F3F4F6] max-h-64 overflow-y-auto bg-white">
+              <SearchResultsList
+                query={query}
+                results={searchResults}
+                onSelectProtocol={onOpenProtocol}
+                onClearAndClose={closeSearchAndClear}
+                onCloseKeepQuery={closeSearchKeepQuery}
+              />
             </div>
           )}
 
-          <nav className="grid grid-cols-1 divide-y divide-[#F3F4F6]">
+          <nav
+            aria-label="Мобильное меню федерации"
+            className="grid grid-cols-1 divide-y divide-[#F3F4F6]"
+          >
             {NAV_ITEMS.map((item) => {
               if (item.href) {
                 return (
@@ -656,18 +745,23 @@ export function Header({
                   </div>
                 );
               }
-              const isActive = activePage === item.id;
+              const pageId = item.id as PageId;
+              const isActive = activePage === pageId;
               return (
-                <button
+                <a
                   key={item.id}
-                  type="button"
-                  onClick={() => handleNavClick(item.id as PageId)}
-                  className={`py-3 text-left text-sm font-medium transition-colors cursor-pointer ${
+                  href={getPageHash(pageId)}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={(e) => {
+                    setMobileMenuOpen(false);
+                    handleSameRouteClick(e, pageId);
+                  }}
+                  className={`py-3 text-left text-sm font-medium transition-colors block ${
                     isActive ? 'text-[#C8102E]' : 'text-[#111827]'
                   }`}
                 >
                   {item.label}
-                </button>
+                </a>
               );
             })}
           </nav>

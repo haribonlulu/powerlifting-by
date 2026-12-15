@@ -45,7 +45,7 @@ export const RESULT_MAX = 1500;
 /** «82,55» и «82.55» → 82.55. Не более двух знаков после запятой. */
 export function parseKg(raw: string): number | null {
   const s = raw.trim().replace(',', '.');
-  return /^\d{1,4}(\.\d{0,2})?$/.test(s) ? Number(s) : null;
+  return /^\d{1,4}(\.\d{1,2})?$/.test(s) ? Number(s) : null;
 }
 
 export interface GlScore {

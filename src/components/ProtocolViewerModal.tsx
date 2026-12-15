@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Download, FileText, Printer, X } from 'lucide-react';
 import { ProtocolItem } from '../types/federation';
 
@@ -27,19 +28,39 @@ export function ProtocolViewerModal({
   protocol,
   onClose,
 }: ProtocolViewerModalProps) {
+  useEffect(() => {
+    if (!protocol) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [protocol, onClose]);
+
   if (!protocol) return null;
 
   const safePdfUrl = getSafePdfUrl(protocol.pdfUrl);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111827]/60"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#111827]/60"
       role="dialog"
       aria-modal="true"
       aria-labelledby="protocol-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="w-full max-w-2xl bg-white rounded-lg border border-[#E5E7EB] shadow-2xl overflow-hidden">
-        <div className="flex items-start justify-between gap-4 px-6 py-4 bg-[#111827] text-white">
+      <div className="w-full max-w-2xl max-h-[90dvh] flex flex-col bg-white rounded-lg border border-[#E5E7EB] shadow-2xl overflow-hidden">
+        <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 bg-[#111827] text-white shrink-0">
           <div className="flex items-start gap-3 min-w-0">
             <FileText
               className="w-5 h-5 text-[#EF4444] mt-0.5 shrink-0"
@@ -69,7 +90,7 @@ export function ProtocolViewerModal({
           </button>
         </div>
 
-        <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+        <div className="p-5 sm:p-6 space-y-5 flex-1 min-h-0 overflow-y-auto">
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-b border-[#E5E7EB] pb-5">
             <div>
               <dt className="text-xs text-[#6B7280]">Подраздел</dt>
@@ -100,23 +121,23 @@ export function ProtocolViewerModal({
           </div>
         </div>
 
-        <div className="px-6 py-4 bg-[#F9FAFB] border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 sm:px-6 py-4 bg-[#F9FAFB] border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-md border border-[#D1D5DB] bg-white text-[#374151] hover:bg-[#F3F4F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium rounded-md border border-[#D1D5DB] bg-white text-[#374151] hover:bg-[#F3F4F6] transition-colors sm:whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span>Печать / Сохранить PDF</span>
           </button>
 
-          <div className="flex items-center gap-2.5">
+          <div className="w-full sm:w-auto flex items-center gap-2.5">
             {safePdfUrl ? (
               <a
                 href={safePdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors sm:whitespace-nowrap shrink-0"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>Открыть PDF</span>
@@ -125,7 +146,7 @@ export function ProtocolViewerModal({
               <button
                 type="button"
                 disabled
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-[#9CA3AF] text-white opacity-60 cursor-not-allowed whitespace-nowrap shrink-0"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-[#9CA3AF] text-white opacity-60 cursor-not-allowed sm:whitespace-nowrap shrink-0"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>Скачать PDF</span>

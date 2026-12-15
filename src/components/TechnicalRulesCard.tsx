@@ -3,9 +3,14 @@ import { TECHNICAL_RULES_2026_DOC } from '../data/documentsData';
 
 interface TechnicalRulesCardProps {
   compact?: boolean;
+  headingLevel?: 'h2' | 'h3';
 }
 
-export function TechnicalRulesCard({ compact = false }: TechnicalRulesCardProps) {
+export function TechnicalRulesCard({
+  compact = false,
+  headingLevel = 'h3',
+}: TechnicalRulesCardProps) {
+  const Heading = headingLevel;
   return (
     <div
       className={`bg-white border border-[#E5E7EB] rounded-lg flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${
@@ -27,9 +32,9 @@ export function TechnicalRulesCard({ compact = false }: TechnicalRulesCardProps)
               {TECHNICAL_RULES_2026_DOC.meta}
             </span>
           </p>
-          <h3 className="text-base sm:text-lg font-semibold text-[#111827] leading-snug">
+          <Heading className="text-base sm:text-lg font-semibold text-[#111827] leading-snug">
             {TECHNICAL_RULES_2026_DOC.title}
-          </h3>
+          </Heading>
           <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed max-w-3xl">
             {TECHNICAL_RULES_2026_DOC.description}
           </p>

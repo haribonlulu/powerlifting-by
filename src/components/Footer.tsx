@@ -1,19 +1,16 @@
 import { PageId } from '../types/federation';
 import { ORGANIZATION, SOCIAL_LINKS } from '../data/siteConfig';
+import { getPageHash, handleSameRouteClick } from '../utils/router';
 import { FederationLogo } from './FederationLogo';
 import { NAV_ITEMS } from './Header';
 
 interface FooterProps {
-  onNavigate: (page: PageId) => void;
+  activePage: PageId;
   onOpenAdmin?: () => void;
 }
 
-export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
+export function Footer({ activePage, onOpenAdmin }: FooterProps) {
   const activeSocials = SOCIAL_LINKS.filter((item) => Boolean(item.url));
-  const handleNav = (page: PageId) => {
-    onNavigate(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   return (
     <footer className="bg-[#111827] text-[#E5E7EB] border-t-4 border-[#C8102E]">
@@ -63,14 +60,19 @@ export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
                     <span className="block text-xs">({item.unavailableNote})</span>
                   </span>
                 ) : (
-                  <button
+                  <a
                     key={item.id}
-                    type="button"
-                    onClick={() => handleNav(item.id as PageId)}
-                    className="text-left text-sm text-[#D1D5DB] hover:text-white transition-colors cursor-pointer"
+                    href={getPageHash(item.id as PageId)}
+                    aria-current={activePage === item.id ? 'page' : undefined}
+                    onClick={(e) => handleSameRouteClick(e, item.id as PageId)}
+                    className={`text-left text-sm transition-colors ${
+                      activePage === item.id
+                        ? 'text-white font-medium'
+                        : 'text-[#D1D5DB] hover:text-white'
+                    }`}
                   >
                     {item.label}
-                  </button>
+                  </a>
                 ),
               )}
             </nav>
@@ -112,7 +114,7 @@ export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
           <p>
             © {ORGANIZATION.copyrightYear} {ORGANIZATION.shortName}. Все права защищены.
           </p>
-          <p className="font-mono text-[#6B7280]">
+          <p className="font-mono text-[#9CA3AF]">
             {ORGANIZATION.domain} · {ORGANIZATION.brandTag}
           </p>
         </div>

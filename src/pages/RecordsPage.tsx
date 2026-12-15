@@ -184,12 +184,12 @@ export function RecordsPage({ records }: RecordsPageProps) {
             <table className="w-full text-sm text-left border-collapse">
               <thead>
                 <tr className="bg-[#111827] text-white text-xs font-medium">
-                  <th className="py-3 px-4 whitespace-nowrap">Категория</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Упражнение</th>
-                  <th className="py-3 px-4 text-right whitespace-nowrap">Результат</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Спортсмен</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Г. р. / Область</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Дата и место</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Категория</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Упражнение</th>
+                  <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Результат</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Спортсмен</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Г. р. / Область</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Дата и место</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E7EB] tabular-nums">

@@ -76,7 +76,7 @@ export function TeamPage({ team }: TeamPageProps) {
           href={TEAM_2026_ORDER_PDF_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0 self-start lg:self-end"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors w-full sm:w-auto max-w-full text-center sm:whitespace-nowrap shrink-0 self-start lg:self-end"
         >
           <span>Смотреть / скачать официальный приказ (PDF)</span>
           <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -202,98 +202,103 @@ export function TeamPage({ team }: TeamPageProps) {
             <table className="w-full text-sm text-left border-collapse">
               <thead>
                 <tr className="bg-[#111827] text-white text-xs font-medium">
-                  <th className="py-3 px-3.5 w-12 text-center whitespace-nowrap">№</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Спортсмен</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Город / регион</th>
-                  <th className="py-3 px-3.5 text-center whitespace-nowrap">Звание</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Дисциплина</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Лучший результат</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Личный тренер</th>
+                  <th scope="col" className="py-3 px-3.5 w-12 text-center whitespace-nowrap">№</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Спортсмен</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Город / регион</th>
+                  <th scope="col" className="py-3 px-3.5 text-center whitespace-nowrap">Звание</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Дисциплина</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Лучший результат</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap">Личный тренер</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E7EB] tabular-nums">
-                {filtered.map((m) => (
-                  <tr key={m.id} className="hover:bg-[#F9FAFB] transition-colors align-top">
-                    <td className="py-3.5 px-3.5 text-center font-mono text-xs text-[#6B7280] whitespace-nowrap">
-                      {m.orderNumber}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <p className="font-semibold text-[#111827] leading-snug">
-                        {m.fullName}
-                      </p>
-                      <p className="text-xs text-[#6B7280] mt-0.5">
-                        <span className="font-mono">{m.birthYear} г. р.</span>
-                        <span className="mx-1.5" aria-hidden="true">
-                          ·
-                        </span>
+                {filtered.map((m, idx) => {
+                  const displayNumber = squadTab === 'Все' ? idx + 1 : m.orderNumber;
+                  return (
+                    <tr key={m.id} className="hover:bg-[#F9FAFB] transition-colors align-top">
+                      <td className="py-3.5 px-3.5 text-center font-mono text-xs text-[#6B7280] whitespace-nowrap">
+                        {displayNumber}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <p className="font-semibold text-[#111827] leading-snug">
+                          {m.fullName}
+                        </p>
+                        <p className="text-xs text-[#6B7280] mt-0.5">
+                          <span className="font-mono">{m.birthYear} г. р.</span>
+                          <span className="mx-1.5" aria-hidden="true">
+                            ·
+                          </span>
+                          <span
+                            className={
+                              m.squad === 'Основной состав'
+                                ? 'text-[#374151] font-medium'
+                                : 'text-[#C8102E] font-medium'
+                            }
+                          >
+                            {m.squad}
+                          </span>
+                        </p>
+                      </td>
+                      <td className="py-3.5 px-4 text-[#374151] leading-snug">
+                        {m.region}
+                      </td>
+                      <td className="py-3.5 px-3.5 text-center font-mono text-xs font-semibold whitespace-nowrap">
                         <span
                           className={
-                            m.squad === 'Основной состав'
-                              ? 'text-[#374151] font-medium'
-                              : 'text-[#C8102E] font-medium'
+                            m.title === '—' ? 'text-[#6B7280]' : 'text-[#C8102E]'
                           }
                         >
-                          {m.squad}
+                          {m.title}
                         </span>
-                      </p>
-                    </td>
-                    <td className="py-3.5 px-4 text-[#374151] leading-snug">
-                      {m.region}
-                    </td>
-                    <td className="py-3.5 px-3.5 text-center font-mono text-xs font-semibold whitespace-nowrap">
-                      <span
-                        className={
-                          m.title === '—' ? 'text-[#9CA3AF]' : 'text-[#C8102E]'
-                        }
-                      >
-                        {m.title}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-[#111827] leading-snug">
-                      {m.discipline}
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#111827] leading-snug">
-                      {m.bestResultText}
-                    </td>
-                    <td className="py-3.5 px-4 text-[#374151] leading-snug">
-                      {m.coach}
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#111827] leading-snug">
+                        {m.discipline}
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#111827] leading-snug">
+                        {m.bestResultText}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#374151] leading-snug">
+                        {m.coach}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
           {/* Mobile Cards */}
           <div className="md:hidden border border-[#E5E7EB] rounded-lg bg-white divide-y divide-[#E5E7EB] overflow-hidden">
-            {filtered.map((m) => (
-              <article key={m.id} className="p-4 space-y-2.5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs text-[#6B7280] font-mono tabular-nums">
-                      № {m.orderNumber} · {m.birthYear} г. р. ·{' '}
-                      <span
-                        className={
-                          m.squad === 'Основной состав'
-                            ? 'text-[#374151] font-sans font-medium'
-                            : 'text-[#C8102E] font-sans font-medium'
-                        }
-                      >
-                        {m.squad}
-                      </span>
-                    </p>
-                    <h2 className="text-base font-semibold text-[#111827] leading-snug mt-0.5">
-                      {m.fullName}
-                    </h2>
+            {filtered.map((m, idx) => {
+              const displayNumber = squadTab === 'Все' ? idx + 1 : m.orderNumber;
+              return (
+                <article key={m.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs text-[#6B7280] font-mono tabular-nums">
+                        № {displayNumber} · {m.birthYear} г. р. ·{' '}
+                        <span
+                          className={
+                            m.squad === 'Основной состав'
+                              ? 'text-[#374151] font-sans font-medium'
+                              : 'text-[#C8102E] font-sans font-medium'
+                          }
+                        >
+                          {m.squad}
+                        </span>
+                      </p>
+                      <h2 className="text-base font-semibold text-[#111827] leading-snug mt-0.5">
+                        {m.fullName}
+                      </h2>
+                    </div>
+                    <span
+                      className={`font-mono text-xs font-semibold shrink-0 ${
+                        m.title === '—' ? 'text-[#6B7280]' : 'text-[#C8102E]'
+                      }`}
+                    >
+                      {m.title}
+                    </span>
                   </div>
-                  <span
-                    className={`font-mono text-xs font-semibold shrink-0 ${
-                      m.title === '—' ? 'text-[#9CA3AF]' : 'text-[#C8102E]'
-                    }`}
-                  >
-                    {m.title}
-                  </span>
-                </div>
 
                 <dl className="grid grid-cols-1 gap-1.5 text-xs pt-1 border-t border-[#F3F4F6]">
                   <div className="flex flex-wrap gap-x-1.5">
@@ -315,8 +320,9 @@ export function TeamPage({ team }: TeamPageProps) {
                     <dd className="text-[#374151]">{m.coach}</dd>
                   </div>
                 </dl>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </>
       )}

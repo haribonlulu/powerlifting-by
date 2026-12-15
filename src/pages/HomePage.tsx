@@ -13,20 +13,19 @@ import {
 import {
   CalendarEvent,
   GalleryPhoto,
-  PageId,
   PartnerItem,
   ProtocolItem,
 } from '../types/federation';
 import { GALLERY_PHOTOS, HERO_SLIDES } from '../data/newsAndGallery';
 import { TOURNAMENT_REGISTRATION_URL } from '../data/calendarData';
 import { CALENDAR_2027_DOC } from '../data/documentsData';
+import { getPageHash, handleSameRouteClick } from '../utils/router';
 import { TechnicalRulesCard } from '../components/TechnicalRulesCard';
 
 interface HomePageProps {
   calendar: CalendarEvent[];
   protocols: ProtocolItem[];
   partners: PartnerItem[];
-  onNavigate: (page: PageId) => void;
   onOpenProtocol: (protocol: ProtocolItem) => void;
 }
 
@@ -34,7 +33,6 @@ export function HomePage({
   calendar,
   protocols,
   partners,
-  onNavigate,
   onOpenProtocol,
 }: HomePageProps) {
   const [slideIdx, setSlideIdx] = useState(0);
@@ -49,6 +47,9 @@ export function HomePage({
 
   useEffect(() => {
     if (lightboxIdx === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxIdx(null);
       if (e.key === 'ArrowRight') {
@@ -65,7 +66,10 @@ export function HomePage({
       }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [lightboxIdx]);
 
   const visiblePartnerCount = Math.min(4, partners.length);
@@ -117,32 +121,38 @@ export function HomePage({
                 </p>
 
                 <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(activeSlide.targetPage)}
-                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  <a
+                    href={getPageHash(activeSlide.targetPage)}
+                    onClick={(e) => handleSameRouteClick(e, activeSlide.targetPage)}
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0"
                   >
                     <span>{activeSlide.ctaLabel}</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                  </a>
                 </div>
               </div>
 
               {/* Slider Navigation Controls */}
-              <div className="flex items-center gap-4 shrink-0">
-                <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-0">
                   {HERO_SLIDES.map((s, idx) => (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => setSlideIdx(idx)}
                       aria-label={`Показать слайд ${idx + 1}: ${s.title}`}
-                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                        idx === slideIdx
-                          ? 'w-8 bg-[#C8102E]'
-                          : 'w-3 bg-white/40 hover:bg-white/70'
-                      }`}
-                    />
+                      aria-current={idx === slideIdx ? 'true' : undefined}
+                      className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer group"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 rounded-full transition-all ${
+                          idx === slideIdx
+                            ? 'w-8 bg-[#C8102E]'
+                            : 'w-3 bg-white/40 group-hover:bg-white/70'
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -205,14 +215,14 @@ export function HomePage({
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>Проект календаря 2027 (PDF)</span>
             </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('calendar')}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            <a
+              href={getPageHash('calendar')}
+              onClick={(e) => handleSameRouteClick(e, 'calendar')}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0"
             >
               <span>Весь календарь мероприятий</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </a>
           </div>
         </div>
 
@@ -298,14 +308,14 @@ export function HomePage({
                 Последние добавленные протоколы
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('protocols')}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            <a
+              href={getPageHash('protocols')}
+              onClick={(e) => handleSameRouteClick(e, 'protocols')}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0"
             >
               <span>Архив всех протоколов ({protocols.length})</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </a>
           </div>
 
           <div className="bg-white border border-[#E5E7EB] rounded-lg divide-y divide-[#E5E7EB] overflow-hidden">
@@ -405,33 +415,37 @@ export function HomePage({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('partners')}
-              className="text-sm font-medium text-[#374151] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            <a
+              href={getPageHash('partners')}
+              onClick={(e) => handleSameRouteClick(e, 'partners')}
+              className="text-sm font-medium text-[#374151] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0"
             >
               Все партнёры
-            </button>
+            </a>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() =>
+                disabled={partners.length <= 1}
+                onClick={() => {
+                  if (partners.length === 0) return;
                   setPartnerOffset(
                     (prev) => (prev - 1 + partners.length) % partners.length,
-                  )
-                }
+                  );
+                }}
                 aria-label="Предыдущие партнёры"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#111827] transition-colors cursor-pointer"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#111827] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setPartnerOffset((prev) => (prev + 1) % partners.length)
-                }
+                disabled={partners.length <= 1}
+                onClick={() => {
+                  if (partners.length === 0) return;
+                  setPartnerOffset((prev) => (prev + 1) % partners.length);
+                }}
                 aria-label="Следующие партнёры"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#111827] transition-colors cursor-pointer"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#111827] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -511,66 +525,108 @@ export function HomePage({
       {/* Lightbox Modal */}
       {activePhoto && lightboxIdx !== null && (
         <div
-          className="fixed inset-0 z-50 bg-[#111827]/92 flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#111827]/92 flex flex-col justify-between p-4 sm:p-6 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.title}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLightboxIdx(null);
+          }}
         >
-          <button
-            type="button"
-            onClick={() => setLightboxIdx(null)}
-            aria-label="Закрыть просмотр фото"
-            className="absolute top-4 right-4 w-10 h-10 inline-flex items-center justify-center rounded-md bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+          <div
+            className="flex items-center justify-between gap-4 max-w-5xl w-full mx-auto shrink-0"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setLightboxIdx(null);
+            }}
           >
-            <X className="w-5 h-5" />
-          </button>
+            <span className="font-mono text-xs text-[#D1D5DB] tabular-nums">
+              {lightboxIdx + 1} / {GALLERY_PHOTOS.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setLightboxIdx(null)}
+              aria-label="Закрыть просмотр фото"
+              className="w-10 h-10 inline-flex items-center justify-center rounded-md bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              setLightboxIdx(
-                (lightboxIdx - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length,
-              )
-            }
-            aria-label="Предыдущая фотография"
-            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-md bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+          <div
+            className="flex items-center justify-center gap-4 max-w-5xl w-full mx-auto my-auto py-3 min-h-0"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setLightboxIdx(null);
+            }}
           >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxIdx(
+                  (lightboxIdx - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length,
+                )
+              }
+              aria-label="Предыдущая фотография"
+              className="hidden sm:inline-flex shrink-0 w-11 h-11 items-center justify-center rounded-md bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
 
-          <figure className="max-w-4xl w-full space-y-4">
-            <div className="rounded-lg overflow-hidden bg-black border border-white/15">
-              <img
-                src={activePhoto.image}
-                alt={activePhoto.title}
-                referrerPolicy="no-referrer"
-                className="w-full max-h-[72vh] object-contain mx-auto"
-              />
-            </div>
-            <figcaption className="flex flex-wrap items-start justify-between gap-4 text-white px-1">
-              <div className="space-y-1">
+            <figure className="flex-1 min-w-0 max-w-4xl space-y-3">
+              <div className="rounded-lg overflow-hidden bg-black border border-white/15">
+                <img
+                  src={activePhoto.image}
+                  alt={activePhoto.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full max-h-[55dvh] sm:max-h-[70dvh] object-contain mx-auto"
+                />
+              </div>
+              <figcaption className="space-y-1 text-white px-1">
                 <p className="text-base font-semibold">{activePhoto.title}</p>
                 <p className="text-sm text-[#D1D5DB]">{activePhoto.caption}</p>
                 <p className="text-xs text-[#9CA3AF]">
                   {activePhoto.event} · {activePhoto.date}
                 </p>
-              </div>
-              <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
-                {lightboxIdx + 1} / {GALLERY_PHOTOS.length}
-              </span>
-            </figcaption>
-          </figure>
+              </figcaption>
+            </figure>
 
-          <button
-            type="button"
-            onClick={() =>
-              setLightboxIdx((lightboxIdx + 1) % GALLERY_PHOTOS.length)
-            }
-            aria-label="Следующая фотография"
-            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-md bg-white/10 text-white hover:bg-white/20 cursor-pointer"
-          >
-            <ChevronRight className="w-6 h-6" />
-          </button>
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxIdx((lightboxIdx + 1) % GALLERY_PHOTOS.length)
+              }
+              aria-label="Следующая фотография"
+              className="hidden sm:inline-flex shrink-0 w-11 h-11 items-center justify-center rounded-md bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          </div>
+
+          <div className="flex sm:hidden items-center justify-center gap-3 pt-2 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxIdx(
+                  (lightboxIdx - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length,
+                )
+              }
+              aria-label="Предыдущая фотография"
+              className="h-11 px-4 inline-flex items-center justify-center gap-1.5 rounded-md bg-white/10 text-white text-xs font-medium hover:bg-white/20 cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Предыдущее</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxIdx((lightboxIdx + 1) % GALLERY_PHOTOS.length)
+              }
+              aria-label="Следующая фотография"
+              className="h-11 px-4 inline-flex items-center justify-center gap-1.5 rounded-md bg-white/10 text-white text-xs font-medium hover:bg-white/20 cursor-pointer"
+            >
+              <span>Следующее</span>
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
     </div>

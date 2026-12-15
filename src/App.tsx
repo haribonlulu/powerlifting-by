@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BelarusRecord,
   CalendarEvent,
@@ -6,6 +6,12 @@ import {
   PageId,
   ProtocolItem,
 } from './types/federation';
+import {
+  PAGE_TITLES,
+  isKnownHash,
+  parseHashToPage,
+  scrollToTopInstant,
+} from './utils/router';
 import { INITIAL_CALENDAR } from './data/calendarData';
 import { INITIAL_PROTOCOLS } from './data/protocolsData';
 import { INITIAL_RECORDS } from './data/recordsData';
@@ -57,12 +63,36 @@ function loadInitialData(): FederationDataStore {
 }
 
 export default function App() {
-  const [activePage, setActivePage] = useState<PageId>('home');
+  const [activePage, setActivePage] = useState<PageId>(() =>
+    parseHashToPage(window.location.hash),
+  );
   const [data, setData] = useState<FederationDataStore>(loadInitialData);
   const [selectedProtocol, setSelectedProtocol] = useState<ProtocolItem | null>(
     null,
   );
   const [adminOpen, setAdminOpen] = useState(false);
+
+  useEffect(() => {
+    if (window.location.hash && !isKnownHash(window.location.hash)) {
+      window.history.replaceState(null, '', '#/');
+    }
+
+    const handleHashChange = () => {
+      if (window.location.hash && !isKnownHash(window.location.hash)) {
+        window.history.replaceState(null, '', '#/');
+      }
+      setActivePage(parseHashToPage(window.location.hash));
+      setSelectedProtocol(null);
+      scrollToTopInstant();
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[activePage];
+  }, [activePage]);
 
   const persistDraft = (next: FederationDataStore) => {
     if (!IS_DEV) return;
@@ -111,7 +141,6 @@ export default function App() {
       <Header
         activePage={activePage}
         data={data}
-        onNavigate={setActivePage}
         onOpenProtocol={setSelectedProtocol}
       />
 
@@ -121,7 +150,6 @@ export default function App() {
             calendar={data.calendar}
             protocols={data.protocols}
             partners={data.partners}
-            onNavigate={setActivePage}
             onOpenProtocol={setSelectedProtocol}
           />
         )}
@@ -135,14 +163,14 @@ export default function App() {
         {activePage === 'records' && <RecordsPage records={data.records} />}
         {activePage === 'calculator' && <CalculatorPage />}
         {activePage === 'partners' && (
-          <PartnersPage partners={data.partners} onNavigate={setActivePage} />
+          <PartnersPage partners={data.partners} />
         )}
         {activePage === 'contacts' && <ContactsPage />}
         {activePage === 'team' && <TeamPage team={data.team} />}
       </main>
 
       <Footer
-        onNavigate={setActivePage}
+        activePage={activePage}
         onOpenAdmin={IS_DEV ? () => setAdminOpen(true) : undefined}
       />
 
