@@ -1,6 +1,6 @@
 import { CalendarEvent } from '../types/federation';
 
-export const TOURNAMENT_REGISTRATION_URL = 'https://forms.gle/z1jC7shEZoRsxGxY9';
+export const TOURNAMENT_REGISTRATION_URL = 'https://forms.gle/YYRrwNkXwdxsdQpt6';
 
 export const INITIAL_CALENDAR: CalendarEvent[] = [
   {
