@@ -4,9 +4,10 @@ export type PageId =
   | 'protocols'
   | 'records'
   | 'calculator'
-  | 'partners'
   | 'contacts'
-  | 'team';
+  | 'team'
+  | 'normatives'
+  | 'technical-rules';
 
 export type Discipline =
   | 'Классический пауэрлифтинг'
@@ -37,6 +38,7 @@ export interface HeroSlide {
   title: string;
   summary: string;
   image: string;
+  imageAlt?: string;
   width?: number;
   height?: number;
   imagePosition?: string;
@@ -51,6 +53,7 @@ export interface GalleryPhoto {
   event: string;
   date: string;
   image: string;
+  imageAlt?: string;
   width?: number;
   height?: number;
   imagePosition?: string;
@@ -124,6 +127,16 @@ export interface TeamMember {
   bestResultText: string;
   bestResultKg: number;
   squad: TeamSquad;
+  /** Организация (объединение, клуб), в которой состоит спортсмен, — графа приказа. */
+  membershipOrg?: string;
+  /** Организация физической культуры и спорта, в которую принят спортсмен. */
+  acceptedOrg?: string;
+  /** Наименование спортивных соревнований лучшего результата за прошедший год. */
+  competition?: string;
+  /** Тренеры, обеспечивавшие подготовку до передачи в высшее звено подготовки. */
+  preTransferCoaches?: string;
+  /** Организации физической культуры и спорта, в которых проходил спортивную подготовку. */
+  preparationOrgs?: string;
 }
 
 export interface PartnerItem {

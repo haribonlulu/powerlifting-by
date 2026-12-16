@@ -87,6 +87,16 @@ export function ProtocolsPage({
     ageGroup !== 'all' ||
     search.trim() !== '';
 
+  if (protocols.length === 0) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
+        <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#111827] text-center max-w-3xl">
+          Протоколы будут добавлены позже
+        </h1>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="border-b border-[#E5E7EB] pb-6 space-y-2">

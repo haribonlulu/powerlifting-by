@@ -52,7 +52,12 @@ export function ContactsPage() {
                   <div>
                     <dt className="text-xs text-[#6B7280]">Секретариат федерации</dt>
                     <dd className="font-mono font-medium text-[#111827] mt-0.5 tabular-nums">
-                      {ORGANIZATION.phone}
+                      <a
+                        href={`tel:${ORGANIZATION.phone.replace(/[^\d+]/g, '')}`}
+                        className="hover:text-[#C8102E] transition-colors"
+                      >
+                        {ORGANIZATION.phone}
+                      </a>
                     </dd>
                   </div>
                 </div>

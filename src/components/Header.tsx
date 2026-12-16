@@ -22,22 +22,17 @@ import { TOURNAMENT_REGISTRATION_URL } from '../data/calendarData';
 import {
   CALENDAR_2027_DOC,
   NORMATIVY_FEKP_2026_DOC,
-  NORMATIVY_FEKP_2026_PDF_URL,
   OfficialDocumentInfo,
   TEAM_2026_ORDER_DOC,
   TECHNICAL_RULES_2026_DOC,
-  TECHNICAL_RULES_2026_PDF_URL,
 } from '../data/documentsData';
 import { SOCIAL_LINKS } from '../data/siteConfig';
 import { getPageHash, handleSameRouteClick } from '../utils/router';
 import { FederationLogo } from './FederationLogo';
 
 export interface NavItem {
-  id: PageId | 'doc-normatives' | 'doc-technical-rules';
+  id: PageId;
   label: string;
-  /** Документные пункты: вместо раздела сайта открывается PDF. */
-  href?: string;
-  unavailableNote?: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -45,22 +40,18 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'calendar', label: 'Календарь' },
   { id: 'protocols', label: 'Протоколы' },
   { id: 'records', label: 'Рекорды' },
-  {
-    id: 'doc-normatives',
-    label: 'Нормативы ФЭКП',
-    href: NORMATIVY_FEKP_2026_PDF_URL,
-    unavailableNote: NORMATIVY_FEKP_2026_DOC.statusNote,
-  },
-  {
-    id: 'doc-technical-rules',
-    label: 'Технические правила',
-    href: TECHNICAL_RULES_2026_PDF_URL,
-  },
+  { id: 'normatives', label: 'Нормативы ФЭКП' },
+  { id: 'technical-rules', label: 'Технические правила' },
   { id: 'calculator', label: 'Калькулятор IPF GL' },
   { id: 'team', label: 'Состав сборной' },
-  { id: 'partners', label: 'Партнёры' },
   { id: 'contacts', label: 'Контакты' },
 ];
+
+const OFFICIAL_DOC_PAGES: Partial<Record<string, PageId>> = {
+  'doc-normatives-fekp-2026': 'normatives',
+  'doc-technical-rules-2026': 'technical-rules',
+  'doc-team-order-2026': 'team',
+};
 
 interface HeaderProps {
   activePage: PageId;
@@ -112,58 +103,31 @@ function SearchResultsList({
           <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
             Разделы сайта
           </p>
-          {results.pages.map((p) =>
-            p.href ? (
-              <a
-                key={p.id}
-                href={p.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={onClearAndClose}
-                className="w-full text-left px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F9FAFB] rounded-md block"
-              >
-                {p.label} (PDF)
-              </a>
-            ) : p.unavailableNote ? (
-              <div
-                key={p.id}
-                aria-disabled="true"
-                className="w-full text-left px-2.5 py-2 text-sm text-[#6B7280] rounded-md cursor-not-allowed"
-              >
-                {p.label} — {p.unavailableNote}
-              </div>
-            ) : (
-              <a
-                key={p.id}
-                href={getPageHash(p.id as PageId)}
-                onClick={(e) => {
-                  handleSameRouteClick(e, p.id as PageId);
-                  onClearAndClose();
-                }}
-                className="w-full text-left px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F9FAFB] rounded-md block"
-              >
-                {p.label}
-              </a>
-            ),
-          )}
+          {results.pages.map((p) => (
+            <a
+              key={p.id}
+              href={getPageHash(p.id)}
+              onClick={(e) => {
+                handleSameRouteClick(e, p.id);
+                onClearAndClose();
+              }}
+              className="w-full text-left px-2.5 py-2 text-sm text-[#111827] hover:bg-[#F9FAFB] rounded-md block"
+            >
+              {p.label}
+            </a>
+          ))}
         </div>
       )}
 
       {results.officialDocs.length > 0 && (
         <div className="p-2">
           <p className="px-2.5 py-1 text-xs font-medium text-[#6B7280]">
-            Официальные документы (PDF)
+            Официальные документы
           </p>
-          {results.officialDocs.map((doc) =>
-            doc.url ? (
-              <a
-                key={doc.id}
-                href={doc.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={onCloseKeepQuery}
-                className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
-              >
+          {results.officialDocs.map((doc) => {
+            const targetPage = OFFICIAL_DOC_PAGES[doc.id];
+            const inner = (
+              <>
                 <BookOpen
                   className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0"
                   aria-hidden="true"
@@ -174,8 +138,41 @@ function SearchResultsList({
                   </p>
                   <p className="text-xs text-[#6B7280] mt-0.5">{doc.meta}</p>
                 </div>
-              </a>
-            ) : (
+              </>
+            );
+
+            if (targetPage) {
+              return (
+                <a
+                  key={doc.id}
+                  href={getPageHash(targetPage)}
+                  onClick={(e) => {
+                    handleSameRouteClick(e, targetPage);
+                    onClearAndClose();
+                  }}
+                  className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
+                >
+                  {inner}
+                </a>
+              );
+            }
+
+            if (doc.url) {
+              return (
+                <a
+                  key={doc.id}
+                  href={doc.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={onCloseKeepQuery}
+                  className="w-full text-left px-2.5 py-2 hover:bg-[#F9FAFB] rounded-md flex items-start gap-2.5"
+                >
+                  {inner}
+                </a>
+              );
+            }
+
+            return (
               <div
                 key={doc.id}
                 aria-disabled="true"
@@ -194,8 +191,8 @@ function SearchResultsList({
                   </p>
                 </div>
               </div>
-            ),
-          )}
+            );
+          })}
         </div>
       )}
 
@@ -610,36 +607,7 @@ export function Header({
           className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-1 xl:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {NAV_ITEMS.map((item) => {
-            if (item.href) {
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`${item.label} — открыть документ (PDF)`}
-                  className="relative py-3.5 px-1 xl:px-1.5 2xl:px-2 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide transition-colors whitespace-nowrap shrink-0 text-[#D1D5DB] hover:text-white inline-flex items-center gap-1"
-                >
-                  <span>{item.label}</span>
-                  <FileText className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
-                </a>
-              );
-            }
-            if (item.unavailableNote) {
-              return (
-                <span
-                  key={item.id}
-                  aria-disabled="true"
-                  title={`${item.label} — ${item.unavailableNote}`}
-                  className="relative py-3.5 px-1 xl:px-1.5 2xl:px-2 text-[11px] xl:text-xs 2xl:text-[13px] font-medium 2xl:tracking-wide whitespace-nowrap shrink-0 text-[#9CA3AF] cursor-not-allowed inline-flex items-center gap-1"
-                >
-                  <span>{item.label}</span>
-                  <FileText className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
-                  <span className="sr-only"> ({item.unavailableNote})</span>
-                </span>
-              );
-            }
-            const pageId = item.id as PageId;
+            const pageId = item.id;
             const isActive = activePage === pageId;
             return (
               <a
@@ -718,34 +686,7 @@ export function Header({
             className="grid grid-cols-1 divide-y divide-[#F3F4F6]"
           >
             {NAV_ITEMS.map((item) => {
-              if (item.href) {
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="py-3 text-left text-sm font-medium transition-colors text-[#111827] hover:text-[#C8102E] flex items-center gap-2"
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-xs font-semibold text-[#C8102E]">PDF</span>
-                  </a>
-                );
-              }
-              if (item.unavailableNote) {
-                return (
-                  <div
-                    key={item.id}
-                    aria-disabled="true"
-                    className="py-3 text-left text-sm font-medium text-[#6B7280] flex flex-wrap items-center justify-between gap-2 cursor-not-allowed"
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-xs font-normal text-[#6B7280]">{item.unavailableNote}</span>
-                  </div>
-                );
-              }
-              const pageId = item.id as PageId;
+              const pageId = item.id;
               const isActive = activePage === pageId;
               return (
                 <a

@@ -42,10 +42,8 @@ export const ORGANIZATION = {
   // TODO: уточнить данные — подтвердить УНП и дату регистрации в Минюсте РБ
   unp: '805003737',
   registrationNote: 'Зарегистрировано Минюстом РБ 08.06.2017',
-  // TODO: уточнить данные — подтвердить актуальность контактного email секретариата
-  email: 'info@powerlifting.by',
-  // TODO: уточнить данные — указать реальный контактный телефон секретариата
-  phone: undefined as string | undefined,
+  email: 'ipf.belarus.reg@gmail.com',
+  phone: '+375 (29) 743-22-30' as string | undefined,
   // TODO: уточнить данные — подтвердить график работы секретариата
   workingHours: 'Пн–Пт: 09:00 – 18:00 · Сб–Вс: по графику соревнований',
 };

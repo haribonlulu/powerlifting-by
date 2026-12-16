@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   BelarusRecord,
   CalendarEvent,
@@ -27,8 +27,10 @@ import { ProtocolsPage } from './pages/ProtocolsPage';
 import { RecordsPage } from './pages/RecordsPage';
 import { CalculatorPage } from './pages/CalculatorPage';
 import { TeamPage } from './pages/TeamPage';
-import { PartnersPage } from './pages/PartnersPage';
 import { ContactsPage } from './pages/ContactsPage';
+
+const NormativesPage = lazy(() => import('./pages/NormativesPage'));
+const TechnicalRulesPage = lazy(() => import('./pages/TechnicalRulesPage'));
 
 const IS_DEV = import.meta.env.DEV;
 const STORAGE_KEY = 'ipf_belarus_federation_data_v5';
@@ -149,7 +151,6 @@ export default function App() {
           <HomePage
             calendar={data.calendar}
             protocols={data.protocols}
-            partners={data.partners}
             onOpenProtocol={setSelectedProtocol}
           />
         )}
@@ -162,11 +163,20 @@ export default function App() {
         )}
         {activePage === 'records' && <RecordsPage records={data.records} />}
         {activePage === 'calculator' && <CalculatorPage />}
-        {activePage === 'partners' && (
-          <PartnersPage partners={data.partners} />
-        )}
         {activePage === 'contacts' && <ContactsPage />}
         {activePage === 'team' && <TeamPage team={data.team} />}
+        {(activePage === 'normatives' || activePage === 'technical-rules') && (
+          <Suspense
+            fallback={
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-sm text-[#6B7280]">
+                Загрузка раздела…
+              </div>
+            }
+          >
+            {activePage === 'normatives' && <NormativesPage />}
+            {activePage === 'technical-rules' && <TechnicalRulesPage />}
+          </Suspense>
+        )}
       </main>
 
       <Footer

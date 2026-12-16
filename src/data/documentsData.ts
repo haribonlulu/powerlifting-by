@@ -28,7 +28,7 @@ export const TECHNICAL_RULES_2026_DOC: OfficialDocumentInfo = {
   meta: '59 стр. · PDF · IPF — Беларусь',
   description:
     'Официальный текст Технических правил РОО «Федерация экипировочного и классического пауэрлифтинга»: общие положения, весовые и возрастные категории, требования к оборудованию и экипировке, правила выполнения упражнений, судейство и порядок фиксации рекордов Беларуси.',
-  ctaLabel: 'Смотреть / скачать правила (PDF)',
+  ctaLabel: 'Читать технические правила',
   url: TECHNICAL_RULES_2026_PDF_URL,
 };
 
@@ -58,18 +58,18 @@ export const TEAM_2026_ORDER_DOC: OfficialDocumentInfo = {
   url: TEAM_2026_ORDER_PDF_URL,
 };
 
-// TODO: уточнить данные — добавить файл нормативов в public/docs/ и вернуть путь (оригинал NORMATIVY_FEKP_s_03_10_2026.pdf отсутствует).
-export const NORMATIVY_FEKP_2026_PDF_URL: string | undefined = undefined;
+export const NORMATIVY_FEKP_2026_PDF_URL = assetUrl(
+  'docs/normativy-fekp-2026.pdf',
+);
 
 export const NORMATIVY_FEKP_2026_DOC: OfficialDocumentInfo = {
   id: 'doc-normatives-fekp-2026',
   title: 'Нормативы ФЭКП (PDF)',
   shortTitle: 'Нормативы ФЭКП',
   kicker: 'Разрядные нормативы · ФЭКП',
-  meta: 'Документ готовится к публикации',
+  meta: '2 стр. · PDF · РОО ФЭКП',
   description:
     'Таблицы разрядных нормативов ФЭКП для женщин и мужчин: классическое и экипировочное троеборье и жим штанги лёжа по весовым категориям, разряды МСМК, МС, КМС, I, II, III.',
-  ctaLabel: 'Документ готовится к публикации',
+  ctaLabel: 'Читать нормативы ФЭКП',
   url: NORMATIVY_FEKP_2026_PDF_URL,
-  statusNote: 'Документ готовится к публикации',
 };

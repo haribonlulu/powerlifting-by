@@ -1,5 +1,6 @@
 import { PageId } from '../types/federation';
 import { ORGANIZATION, SOCIAL_LINKS } from '../data/siteConfig';
+import { assetUrl } from '../utils/assets';
 import { getPageHash, handleSameRouteClick } from '../utils/router';
 import { FederationLogo } from './FederationLogo';
 import { NAV_ITEMS } from './Header';
@@ -19,7 +20,12 @@ export function Footer({ activePage, onOpenAdmin }: FooterProps) {
           {/* Organization Block */}
           <div className="md:col-span-5 space-y-4">
             <div className="inline-block bg-white px-3 py-2 rounded-md">
-              <FederationLogo compact />
+              <FederationLogo
+                logoSrc={assetUrl('images/powerlif-logo.png')}
+                width={461}
+                height={100}
+                compact
+              />
             </div>
             <p className="text-sm text-[#D1D5DB] leading-6 max-w-md">
               {ORGANIZATION.fullName} ({ORGANIZATION.brandTag}). Официальный
@@ -39,42 +45,21 @@ export function Footer({ activePage, onOpenAdmin }: FooterProps) {
               РАЗДЕЛЫ САЙТА
             </p>
             <nav aria-label="Навигация в подвале" className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4">
-              {NAV_ITEMS.map((item) =>
-                item.href ? (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-left text-sm text-[#D1D5DB] hover:text-white transition-colors"
-                  >
-                    {item.label} (PDF)
-                  </a>
-                ) : item.unavailableNote ? (
-                  <span
-                    key={item.id}
-                    aria-disabled="true"
-                    className="text-left text-sm text-[#9CA3AF] cursor-not-allowed"
-                  >
-                    {item.label}
-                    <span className="block text-xs">({item.unavailableNote})</span>
-                  </span>
-                ) : (
-                  <a
-                    key={item.id}
-                    href={getPageHash(item.id as PageId)}
-                    aria-current={activePage === item.id ? 'page' : undefined}
-                    onClick={(e) => handleSameRouteClick(e, item.id as PageId)}
-                    className={`text-left text-sm transition-colors ${
-                      activePage === item.id
-                        ? 'text-white font-medium'
-                        : 'text-[#D1D5DB] hover:text-white'
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                ),
-              )}
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.id}
+                  href={getPageHash(item.id)}
+                  aria-current={activePage === item.id ? 'page' : undefined}
+                  onClick={(e) => handleSameRouteClick(e, item.id)}
+                  className={`text-left text-sm transition-colors ${
+                    activePage === item.id
+                      ? 'text-white font-medium'
+                      : 'text-[#D1D5DB] hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              ))}
             </nav>
           </div>
 

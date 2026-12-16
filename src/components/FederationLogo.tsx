@@ -6,11 +6,15 @@ interface FederationLogoProps {
    * Путь к официальному логотипу федерации (по умолчанию /images/ipf-belarus-logo.png через assetUrl)
    */
   logoSrc?: string;
+  width?: number;
+  height?: number;
   compact?: boolean;
 }
 
 export function FederationLogo({
   logoSrc = assetUrl('images/ipf-belarus-logo.png'),
+  width = 288,
+  height = 240,
   compact = false,
 }: FederationLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -25,13 +29,13 @@ export function FederationLogo({
         <img
           src={logoSrc}
           alt="Логотип РОО «Федерация экипировочного и классического пауэрлифтинга» (IPF Беларусь)"
-          width={288}
-          height={240}
+          width={width}
+          height={height}
           decoding="async"
           onError={() => setImgFailed(true)}
           className={
             compact
-              ? 'h-12 sm:h-14 w-auto object-contain shrink-0'
+              ? 'h-9 sm:h-10 w-auto max-w-[190px] object-contain shrink-0'
               : 'h-14 sm:h-[72px] w-auto object-contain shrink-0'
           }
         />

@@ -8,8 +8,9 @@ export const PAGE_ROUTES: Record<PageId, string> = {
   records: '#/records',
   calculator: '#/calculator',
   team: '#/team',
-  partners: '#/partners',
   contacts: '#/contacts',
+  normatives: '#/normatives',
+  'technical-rules': '#/technical-rules',
 };
 
 const ROUTE_TO_PAGE: Record<string, PageId> = {
@@ -19,8 +20,9 @@ const ROUTE_TO_PAGE: Record<string, PageId> = {
   '/records': 'records',
   '/calculator': 'calculator',
   '/team': 'team',
-  '/partners': 'partners',
   '/contacts': 'contacts',
+  '/normatives': 'normatives',
+  '/technical-rules': 'technical-rules',
 };
 
 export const PAGE_TITLES: Record<PageId, string> = {
@@ -30,8 +32,9 @@ export const PAGE_TITLES: Record<PageId, string> = {
   records: 'Рекорды Республики Беларусь — РОО «ФЭКП» — IPF Беларусь',
   calculator: 'Калькулятор IPF GL — РОО «ФЭКП» — IPF Беларусь',
   team: 'Состав сборной команды — РОО «ФЭКП» — IPF Беларусь',
-  partners: 'Партнёры федерации — РОО «ФЭКП» — IPF Беларусь',
   contacts: 'Контакты — РОО «ФЭКП» — IPF Беларусь',
+  normatives: 'Нормативы ФЭКП — РОО «ФЭКП» — IPF Беларусь',
+  'technical-rules': 'Технические правила — РОО «ФЭКП» — IPF Беларусь',
 };
 
 function normalizeHashPath(hash: string): string {

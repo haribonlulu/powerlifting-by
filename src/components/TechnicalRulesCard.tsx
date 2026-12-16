@@ -1,5 +1,6 @@
-import { BookOpen, ExternalLink } from 'lucide-react';
+import { BookOpen, Download } from 'lucide-react';
 import { TECHNICAL_RULES_2026_DOC } from '../data/documentsData';
+import { getPageHash, handleSameRouteClick } from '../utils/router';
 
 interface TechnicalRulesCardProps {
   compact?: boolean;
@@ -41,16 +42,25 @@ export function TechnicalRulesCard({
         </div>
       </div>
 
-      <div className="shrink-0 flex items-center">
+      <div className="shrink-0 flex flex-col items-stretch gap-2 w-full sm:w-auto">
         <a
-          href={TECHNICAL_RULES_2026_DOC.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors whitespace-nowrap shrink-0"
+          href={getPageHash('technical-rules')}
+          onClick={(e) => handleSameRouteClick(e, 'technical-rules')}
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-[#C8102E] text-white hover:bg-[#A00C24] transition-colors text-center sm:whitespace-nowrap shrink-0"
         >
           <span>{TECHNICAL_RULES_2026_DOC.ctaLabel}</span>
-          <ExternalLink className="w-4 h-4" aria-hidden="true" />
         </a>
+        {TECHNICAL_RULES_2026_DOC.url && (
+          <a
+            href={TECHNICAL_RULES_2026_DOC.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#6B7280] hover:text-[#C8102E] transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Скачать PDF документа</span>
+          </a>
+        )}
       </div>
     </div>
   );

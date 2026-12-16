@@ -13,32 +13,27 @@ import {
 import {
   CalendarEvent,
   GalleryPhoto,
-  PartnerItem,
   ProtocolItem,
 } from '../types/federation';
 import { GALLERY_PHOTOS, HERO_SLIDES } from '../data/newsAndGallery';
 import { TOURNAMENT_REGISTRATION_URL } from '../data/calendarData';
 import { CALENDAR_2027_DOC } from '../data/documentsData';
 import { getPageHash, handleSameRouteClick } from '../utils/router';
-import { PartnerLogo } from '../components/PartnerLogo';
 import { TechnicalRulesCard } from '../components/TechnicalRulesCard';
 
 interface HomePageProps {
   calendar: CalendarEvent[];
   protocols: ProtocolItem[];
-  partners: PartnerItem[];
   onOpenProtocol: (protocol: ProtocolItem) => void;
 }
 
 export function HomePage({
   calendar,
   protocols,
-  partners,
   onOpenProtocol,
 }: HomePageProps) {
   const [slideIdx, setSlideIdx] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const [partnerOffset, setPartnerOffset] = useState(0);
 
   const upcomingEvents = calendar
     .filter((ev) => ev.status !== 'Завершено')
@@ -73,12 +68,6 @@ export function HomePage({
     };
   }, [lightboxIdx]);
 
-  const visiblePartnerCount = Math.min(4, partners.length);
-  const visiblePartners: PartnerItem[] = [];
-  for (let i = 0; i < visiblePartnerCount; i += 1) {
-    visiblePartners.push(partners[(partnerOffset + i) % partners.length]);
-  }
-
   const activePhoto: GalleryPhoto | null =
     lightboxIdx !== null ? GALLERY_PHOTOS[lightboxIdx] : null;
 
@@ -90,7 +79,7 @@ export function HomePage({
           <div className="relative min-h-[460px] sm:min-h-[520px] lg:min-h-[560px] flex items-end">
             <img
               src={activeSlide.image}
-              alt={activeSlide.title}
+              alt={activeSlide.imageAlt ?? activeSlide.title}
               width={activeSlide.width}
               height={activeSlide.height}
               decoding="async"
@@ -146,7 +135,7 @@ export function HomePage({
                       onClick={() => setSlideIdx(idx)}
                       aria-label={`Показать слайд ${idx + 1}: ${s.title}`}
                       aria-current={idx === slideIdx ? 'true' : undefined}
-                      className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer group"
+                      className="px-1 py-3 inline-flex items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer group"
                     >
                       <span
                         aria-hidden="true"
@@ -303,59 +292,61 @@ export function HomePage({
       </section>
 
       {/* 3. Latest Protocols */}
-      <section className="bg-[#F9FAFB] border-y border-[#E5E7EB] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-4">
-            <div>
-              <p className="text-xs font-medium text-[#C8102E]">Судейская коллегия</p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] mt-1">
-                Последние добавленные протоколы
-              </h2>
-            </div>
-            <a
-              href={getPageHash('protocols')}
-              onClick={(e) => handleSameRouteClick(e, 'protocols')}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Архив всех протоколов ({protocols.length})</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="bg-white border border-[#E5E7EB] rounded-lg divide-y divide-[#E5E7EB] overflow-hidden">
-            {latestProtocols.map((prot) => (
-              <div
-                key={prot.id}
-                className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F9FAFB] transition-colors"
-              >
-                <div className="min-w-0 space-y-1">
-                  <p className="text-sm sm:text-[15px] font-medium text-[#111827] leading-snug">
-                    {prot.title}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280] tabular-nums">
-                    <span>{prot.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{prot.city}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono">{prot.dates}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono">PDF {prot.fileSize}</span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenProtocol(prot)}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md border border-[#C8102E] text-[#C8102E] bg-white hover:bg-[#C8102E] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Смотреть / скачать</span>
-                </button>
+      {latestProtocols.length > 0 && (
+        <section className="bg-[#F9FAFB] border-y border-[#E5E7EB] py-14">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-4">
+              <div>
+                <p className="text-xs font-medium text-[#C8102E]">Судейская коллегия</p>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] mt-1">
+                  Последние добавленные протоколы
+                </h2>
               </div>
-            ))}
+              <a
+                href={getPageHash('protocols')}
+                onClick={(e) => handleSameRouteClick(e, 'protocols')}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Архив всех протоколов ({protocols.length})</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="bg-white border border-[#E5E7EB] rounded-lg divide-y divide-[#E5E7EB] overflow-hidden">
+              {latestProtocols.map((prot) => (
+                <div
+                  key={prot.id}
+                  className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F9FAFB] transition-colors"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-sm sm:text-[15px] font-medium text-[#111827] leading-snug">
+                      {prot.title}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280] tabular-nums">
+                      <span>{prot.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{prot.city}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono">{prot.dates}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono">PDF {prot.fileSize}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onOpenProtocol(prot)}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md border border-[#C8102E] text-[#C8102E] bg-white hover:bg-[#C8102E] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Смотреть / скачать</span>
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 4. Photo Gallery with Lightbox */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -408,107 +399,6 @@ export function HomePage({
               </div>
             </button>
           ))}
-        </div>
-      </section>
-
-      {/* 5. Partners Carousel */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-4">
-          <div>
-            <p className="text-xs font-medium text-[#C8102E]">Официальная поддержка</p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] mt-1">
-              Партнёры федерации
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <a
-              href={getPageHash('partners')}
-              onClick={(e) => handleSameRouteClick(e, 'partners')}
-              className="text-sm font-medium text-[#374151] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0"
-            >
-              Все партнёры
-            </a>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={partners.length <= 1}
-                onClick={() => {
-                  if (partners.length === 0) return;
-                  setPartnerOffset(
-                    (prev) => (prev - 1 + partners.length) % partners.length,
-                  );
-                }}
-                aria-label="Предыдущие партнёры"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#111827] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                disabled={partners.length <= 1}
-                onClick={() => {
-                  if (partners.length === 0) return;
-                  setPartnerOffset((prev) => (prev + 1) % partners.length);
-                }}
-                aria-label="Следующие партнёры"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#111827] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {visiblePartners.map((partner) => {
-            const cardContent = (
-              <>
-                <div className="space-y-3.5">
-                  <PartnerLogo partner={partner} size="sm" />
-                  <div className="min-w-0">
-                    <p className="text-base font-bold text-[#111827] group-hover:text-[#C8102E] transition-colors truncate">
-                      {partner.name}
-                    </p>
-                    <p className="text-xs text-[#6B7280] line-clamp-1 mt-0.5">{partner.role}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between text-xs text-[#4B5563] pt-3 border-t border-[#F3F4F6]">
-                  <span className="truncate font-mono">
-                    {partner.website
-                      ? partner.website.replace(/^https?:\/\//, '')
-                      : 'Сайт уточняется'}
-                  </span>
-                  {partner.website && (
-                    <ExternalLink
-                      className="w-3.5 h-3.5 shrink-0 text-[#9CA3AF] group-hover:text-[#C8102E]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-              </>
-            );
-
-            return partner.website ? (
-              <a
-                key={partner.id}
-                href={partner.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group bg-white border border-[#E5E7EB] rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-[#111827] transition-colors"
-              >
-                {cardContent}
-              </a>
-            ) : (
-              <div
-                key={partner.id}
-                className="bg-white border border-[#E5E7EB] rounded-lg p-5 flex flex-col justify-between gap-4"
-              >
-                {cardContent}
-              </div>
-            );
-          })}
         </div>
       </section>
 
