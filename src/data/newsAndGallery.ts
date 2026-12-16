@@ -9,7 +9,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: 'Открытый чемпионат и первенство Республики Беларусь по жиму штанги лёжа',
     summary:
       'Республиканские соревнования по классическому и экипировочному жиму штанги лёжа среди мужчин, женщин, юниоров, юниорок, юношей и девушек по правилам IPF.',
-    image: '/images/slide-7.jpg',
+    image: '/images/slide-10.jpg',
     imagePosition: 'object-[50%_20%]',
     ctaLabel: 'Открыть календарь соревнований',
     targetPage: 'calendar',
@@ -85,10 +85,10 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: 'gal-slide-7',
     title: 'Подход на помосте в приседании со штангой',
-    caption: 'Выступление белорусского спортсмена на сертифицированном оборудовании Eleiko IPF.',
+    caption: 'Выступление белорусской спортсменки на сертифицированном оборудовании Eleiko IPF.',
     event: 'Чемпионат по классическому пауэрлифтингу (IPF)',
     date: 'Сборная Беларуси',
-    image: '/images/slide-7.jpg',
+    image: '/images/slide-10.jpg',
     imagePosition: 'object-[50%_20%]',
   },
   {
