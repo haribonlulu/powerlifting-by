@@ -23,7 +23,6 @@ import { CalculatorPage } from './pages/CalculatorPage';
 import { TeamPage } from './pages/TeamPage';
 import NormativesPage from './pages/NormativesPage';
 import TechnicalRulesPage from './pages/TechnicalRulesPage';
-import { PartnersPage } from './pages/PartnersPage';
 import { ContactsPage } from './pages/ContactsPage';
 
 const STORAGE_KEY = 'ipf_belarus_federation_data_v5';
@@ -129,9 +128,6 @@ export default function App() {
         )}
         {activePage === 'records' && <RecordsPage records={data.records} />}
         {activePage === 'calculator' && <CalculatorPage />}
-        {activePage === 'partners' && (
-          <PartnersPage partners={data.partners} onNavigate={setActivePage} />
-        )}
         {activePage === 'contacts' && <ContactsPage />}
         {activePage === 'normatives' && <NormativesPage />}
       {activePage === 'technical-rules' && <TechnicalRulesPage />}
