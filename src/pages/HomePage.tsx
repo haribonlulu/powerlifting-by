@@ -14,7 +14,6 @@ import {
   CalendarEvent,
   GalleryPhoto,
   PageId,
-  PartnerItem,
   ProtocolItem,
 } from '../types/federation';
 import { GALLERY_PHOTOS, HERO_SLIDES } from '../data/newsAndGallery';
@@ -25,7 +24,6 @@ import { TechnicalRulesCard } from '../components/TechnicalRulesCard';
 interface HomePageProps {
   calendar: CalendarEvent[];
   protocols: ProtocolItem[];
-  partners: PartnerItem[];
   onNavigate: (page: PageId) => void;
   onOpenProtocol: (protocol: ProtocolItem) => void;
 }
@@ -33,13 +31,11 @@ interface HomePageProps {
 export function HomePage({
   calendar,
   protocols,
-  partners,
   onNavigate,
   onOpenProtocol,
 }: HomePageProps) {
   const [slideIdx, setSlideIdx] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const [partnerOffset, setPartnerOffset] = useState(0);
 
   const upcomingEvents = calendar
     .filter((ev) => ev.status !== 'Завершено')
@@ -67,12 +63,6 @@ export function HomePage({
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [lightboxIdx]);
-
-  const visiblePartnerCount = Math.min(4, partners.length);
-  const visiblePartners: PartnerItem[] = [];
-  for (let i = 0; i < visiblePartnerCount; i += 1) {
-    visiblePartners.push(partners[(partnerOffset + i) % partners.length]);
-  }
 
   const activePhoto: GalleryPhoto | null =
     lightboxIdx !== null ? GALLERY_PHOTOS[lightboxIdx] : null;
@@ -390,98 +380,6 @@ export function HomePage({
                 </p>
               </div>
             </button>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. Partners Carousel */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-4">
-          <div>
-            <p className="text-xs font-medium text-[#C8102E]">Официальная поддержка</p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] mt-1">
-              Партнёры федерации
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('partners')}
-              className="text-sm font-medium text-[#374151] hover:text-[#C8102E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Все партнёры
-            </button>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() =>
-                  setPartnerOffset(
-                    (prev) => (prev - 1 + partners.length) % partners.length,
-                  )
-                }
-                aria-label="Предыдущие партнёры"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#111827] transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setPartnerOffset((prev) => (prev + 1) % partners.length)
-                }
-                aria-label="Следующие партнёры"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#111827] transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {visiblePartners.map((partner) => (
-            <a
-              key={partner.id}
-              href={partner.website}
-              target="_blank"
-              rel="noreferrer"
-              className="group bg-white border border-[#E5E7EB] rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-[#111827] transition-colors"
-            >
-              <div className="space-y-3.5">
-                <div className="h-20 w-full rounded-md bg-white border border-[#F3F4F6] px-4 py-2.5 flex items-center justify-center">
-                  {partner.logoSrc ? (
-                    <img
-                      src={partner.logoSrc}
-                      alt={`Логотип ${partner.name}`}
-                      referrerPolicy="no-referrer"
-                      className="max-h-14 max-w-full w-auto h-auto object-contain"
-                    />
-                  ) : (
-                    <div
-                      className="h-12 px-4 rounded-md flex items-center justify-center font-display text-lg font-bold text-white"
-                      style={{ backgroundColor: partner.accentColor }}
-                      aria-hidden="true"
-                    >
-                      {partner.monogram}
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-base font-bold text-[#111827] group-hover:text-[#C8102E] transition-colors truncate">
-                    {partner.name}
-                  </p>
-                  <p className="text-xs text-[#6B7280] line-clamp-1 mt-0.5">{partner.role}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-[#4B5563] pt-3 border-t border-[#F3F4F6]">
-                <span className="truncate font-mono">
-                  {partner.website.replace(/^https?:\/\//, '')}
-                </span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#9CA3AF] group-hover:text-[#C8102E]" aria-hidden="true" />
-              </div>
-            </a>
           ))}
         </div>
       </section>
