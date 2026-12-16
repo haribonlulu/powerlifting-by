@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TODO: уточнить данные — подтвердить итоговый домен перед публикацией в продакшен -->
+<!-- Сайт использует hash-роутинг (#/...), поэтому в карте сайта указан канонический корневой URL -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://powerlifting.by/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>

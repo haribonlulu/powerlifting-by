@@ -1,4 +1,5 @@
 import { PartnerItem } from '../types/federation';
+import { assetUrl } from '../utils/assets';
 
 // TODO: уточнить данные — подтвердить статус партнёрства для Eleiko, SBD Apparel Belarus и РЦОП «Стайки»
 export const INITIAL_PARTNERS: PartnerItem[] = [
@@ -9,7 +10,10 @@ export const INITIAL_PARTNERS: PartnerItem[] = [
     description:
       'Белорусский производитель профессиональных силовых тренажёров, стоек и соревновательных помостов для залов пауэрлифтинга и фитнес-клубов.',
     website: 'https://legendgym.by',
-    logoSrc: '/images/legend-gym.png',
+    logoSrc: assetUrl('images/legend-gym.png'),
+    logoWidth: 500,
+    logoHeight: 500,
+    logoTheme: 'dark',
     monogram: 'LG',
     accentColor: '#C8102E',
   },
@@ -20,7 +24,9 @@ export const INITIAL_PARTNERS: PartnerItem[] = [
     description:
       'Поддержка спортивной инфраструктуры, юношеского спорта и проведения республиканских и областных чемпионатов в Гродненской области.',
     website: 'https://energo.grodno.by',
-    logoSrc: '/images/grodnoenergo.png',
+    logoSrc: assetUrl('images/grodnoenergo.png'),
+    logoWidth: 378,
+    logoHeight: 388,
     monogram: 'ГЭ',
     accentColor: '#1E3A8A',
   },
@@ -32,7 +38,9 @@ export const INITIAL_PARTNERS: PartnerItem[] = [
       'Партнёр соревнований по классическому и экипировочному пауэрлифтингу и силовому спорту в Республике Беларусь.',
     // TODO: уточнить данные — указать официальный сайт партнёра Ayax
     website: undefined,
-    logoSrc: '/images/ayax.png',
+    logoSrc: assetUrl('images/ayax.png'),
+    logoWidth: 384,
+    logoHeight: 209,
     monogram: 'AX',
     accentColor: '#111827',
   },

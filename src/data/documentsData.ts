@@ -1,8 +1,12 @@
-export const CALENDAR_2027_PDF_URL =
-  '/docs/kalendar-sorevnovaniy-2027.pdf';
+import { assetUrl } from '../utils/assets';
 
-export const TECHNICAL_RULES_2026_PDF_URL =
-  '/docs/tekhnicheskie-pravila-2026.pdf';
+export const CALENDAR_2027_PDF_URL = assetUrl(
+  'docs/kalendar-sorevnovaniy-2027.pdf',
+);
+
+export const TECHNICAL_RULES_2026_PDF_URL = assetUrl(
+  'docs/tekhnicheskie-pravila-2026.pdf',
+);
 
 export interface OfficialDocumentInfo {
   id: string;
@@ -40,8 +44,7 @@ export const CALENDAR_2027_DOC: OfficialDocumentInfo = {
   url: CALENDAR_2027_PDF_URL,
 };
 
-export const TEAM_2026_ORDER_PDF_URL =
-  '/docs/spiski-sbornoy-2026.pdf';
+export const TEAM_2026_ORDER_PDF_URL = assetUrl('docs/spiski-sbornoy-2026.pdf');
 
 export const TEAM_2026_ORDER_DOC: OfficialDocumentInfo = {
   id: 'doc-team-order-2026',

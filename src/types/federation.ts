@@ -37,6 +37,8 @@ export interface HeroSlide {
   title: string;
   summary: string;
   image: string;
+  width?: number;
+  height?: number;
   imagePosition?: string;
   ctaLabel: string;
   targetPage: PageId;
@@ -49,6 +51,8 @@ export interface GalleryPhoto {
   event: string;
   date: string;
   image: string;
+  width?: number;
+  height?: number;
   imagePosition?: string;
 }
 
@@ -129,6 +133,9 @@ export interface PartnerItem {
   description: string;
   website?: string;
   logoSrc?: string;
+  logoWidth?: number;
+  logoHeight?: number;
+  logoTheme?: 'light' | 'dark';
   monogram: string;
   accentColor: string;
 }

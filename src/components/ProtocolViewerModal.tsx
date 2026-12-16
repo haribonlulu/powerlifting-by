@@ -51,6 +51,7 @@ export function ProtocolViewerModal({
 
   return (
     <div
+      data-printable="protocol-modal-overlay"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#111827]/60"
       role="dialog"
       aria-modal="true"
@@ -59,8 +60,14 @@ export function ProtocolViewerModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl max-h-[90dvh] flex flex-col bg-white rounded-lg border border-[#E5E7EB] shadow-2xl overflow-hidden">
-        <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 bg-[#111827] text-white shrink-0">
+      <div
+        data-printable="protocol-modal"
+        className="w-full max-w-2xl max-h-[90dvh] flex flex-col bg-white rounded-lg border border-[#E5E7EB] shadow-2xl overflow-hidden"
+      >
+        <div
+          data-printable="protocol-modal-header"
+          className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 bg-[#111827] text-white shrink-0"
+        >
           <div className="flex items-start gap-3 min-w-0">
             <FileText
               className="w-5 h-5 text-[#EF4444] mt-0.5 shrink-0"
@@ -82,6 +89,7 @@ export function ProtocolViewerModal({
           </div>
           <button
             type="button"
+            data-print-hidden="true"
             onClick={onClose}
             aria-label="Закрыть протокол"
             className="p-1.5 rounded text-[#9CA3AF] hover:text-white hover:bg-[#1F2937] cursor-pointer shrink-0"
@@ -90,7 +98,10 @@ export function ProtocolViewerModal({
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5 flex-1 min-h-0 overflow-y-auto">
+        <div
+          data-printable="protocol-modal-body"
+          className="p-5 sm:p-6 space-y-5 flex-1 min-h-0 overflow-y-auto"
+        >
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-b border-[#E5E7EB] pb-5">
             <div>
               <dt className="text-xs text-[#6B7280]">Подраздел</dt>
@@ -121,7 +132,10 @@ export function ProtocolViewerModal({
           </div>
         </div>
 
-        <div className="px-5 sm:px-6 py-4 bg-[#F9FAFB] border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div
+          data-print-hidden="true"
+          className="px-5 sm:px-6 py-4 bg-[#F9FAFB] border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3 shrink-0"
+        >
           <button
             type="button"
             onClick={() => window.print()}

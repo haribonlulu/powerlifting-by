@@ -20,6 +20,7 @@ import { GALLERY_PHOTOS, HERO_SLIDES } from '../data/newsAndGallery';
 import { TOURNAMENT_REGISTRATION_URL } from '../data/calendarData';
 import { CALENDAR_2027_DOC } from '../data/documentsData';
 import { getPageHash, handleSameRouteClick } from '../utils/router';
+import { PartnerLogo } from '../components/PartnerLogo';
 import { TechnicalRulesCard } from '../components/TechnicalRulesCard';
 
 interface HomePageProps {
@@ -90,7 +91,10 @@ export function HomePage({
             <img
               src={activeSlide.image}
               alt={activeSlide.title}
-              referrerPolicy="no-referrer"
+              width={activeSlide.width}
+              height={activeSlide.height}
+              decoding="async"
+              fetchPriority={slideIdx === 0 ? 'high' : 'auto'}
               className={`absolute inset-0 w-full h-full object-cover ${
                 activeSlide.imagePosition ?? 'object-center'
               }`}
@@ -379,7 +383,10 @@ export function HomePage({
                 <img
                   src={photo.image}
                   alt={photo.title}
-                  referrerPolicy="no-referrer"
+                  width={photo.width}
+                  height={photo.height}
+                  loading="lazy"
+                  decoding="async"
                   className={`w-full h-full object-cover ${
                     photo.imagePosition ?? 'object-center'
                   } group-hover:scale-105 transition-transform duration-300`}
@@ -458,24 +465,7 @@ export function HomePage({
             const cardContent = (
               <>
                 <div className="space-y-3.5">
-                  <div className="h-20 w-full rounded-md bg-white border border-[#F3F4F6] px-4 py-2.5 flex items-center justify-center">
-                    {partner.logoSrc ? (
-                      <img
-                        src={partner.logoSrc}
-                        alt={`Логотип ${partner.name}`}
-                        referrerPolicy="no-referrer"
-                        className="max-h-14 max-w-full w-auto h-auto object-contain"
-                      />
-                    ) : (
-                      <div
-                        className="h-12 px-4 rounded-md flex items-center justify-center font-display text-lg font-bold text-white"
-                        style={{ backgroundColor: partner.accentColor }}
-                        aria-hidden="true"
-                      >
-                        {partner.monogram}
-                      </div>
-                    )}
-                  </div>
+                  <PartnerLogo partner={partner} size="sm" />
                   <div className="min-w-0">
                     <p className="text-base font-bold text-[#111827] group-hover:text-[#C8102E] transition-colors truncate">
                       {partner.name}
@@ -576,8 +566,10 @@ export function HomePage({
                 <img
                   src={activePhoto.image}
                   alt={activePhoto.title}
-                  referrerPolicy="no-referrer"
-                  className="w-full max-h-[55dvh] sm:max-h-[70dvh] object-contain mx-auto"
+                  width={activePhoto.width}
+                  height={activePhoto.height}
+                  decoding="async"
+                  className="w-full h-auto max-h-[55dvh] sm:max-h-[70dvh] object-contain mx-auto"
                 />
               </div>
               <figcaption className="space-y-1 text-white px-1">

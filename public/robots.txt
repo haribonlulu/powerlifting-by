@@ -1,0 +1,5 @@
+# TODO: уточнить данные — подтвердить итоговый домен перед публикацией в продакшен
+User-agent: *
+Allow: /
+
+Sitemap: https://powerlifting.by/sitemap.xml

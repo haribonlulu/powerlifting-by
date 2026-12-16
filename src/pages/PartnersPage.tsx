@@ -1,5 +1,6 @@
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { PartnerItem } from '../types/federation';
+import { PartnerLogo } from '../components/PartnerLogo';
 import { getPageHash, handleSameRouteClick } from '../utils/router';
 
 interface PartnersPageProps {
@@ -29,24 +30,7 @@ export function PartnersPage({ partners }: PartnersPageProps) {
             className="bg-white border border-[#E5E7EB] rounded-lg p-6 flex flex-col justify-between gap-6 hover:border-[#9CA3AF] transition-colors"
           >
             <div className="space-y-4">
-              <div className="h-24 w-full rounded-md bg-white border border-[#F3F4F6] px-6 py-3 flex items-center justify-center">
-                {partner.logoSrc ? (
-                  <img
-                    src={partner.logoSrc}
-                    alt={`Логотип ${partner.name}`}
-                    referrerPolicy="no-referrer"
-                    className="max-h-16 max-w-full w-auto h-auto object-contain"
-                  />
-                ) : (
-                  <div
-                    className="h-14 px-5 rounded-md flex items-center justify-center font-display text-xl font-bold text-white"
-                    style={{ backgroundColor: partner.accentColor }}
-                    aria-hidden="true"
-                  >
-                    {partner.monogram}
-                  </div>
-                )}
-              </div>
+              <PartnerLogo partner={partner} size="md" />
 
               <div className="min-w-0">
                 <h2 className="text-lg font-bold text-[#111827] leading-snug">

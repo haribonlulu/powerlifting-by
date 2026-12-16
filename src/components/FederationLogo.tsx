@@ -1,18 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { assetUrl } from '../utils/assets';
 
 interface FederationLogoProps {
   /**
-   * Путь к официальному логотипу федерации (по умолчанию /images/powerlif-logo.png)
+   * Путь к официальному логотипу федерации (по умолчанию /images/ipf-belarus-logo.png через assetUrl)
    */
   logoSrc?: string;
   compact?: boolean;
 }
 
 export function FederationLogo({
-  logoSrc = '/images/powerlif-logo.png',
+  logoSrc = assetUrl('images/ipf-belarus-logo.png'),
   compact = false,
 }: FederationLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [logoSrc]);
 
   return (
     <div className="flex items-center gap-3 min-w-0">
@@ -20,11 +25,13 @@ export function FederationLogo({
         <img
           src={logoSrc}
           alt="Логотип РОО «Федерация экипировочного и классического пауэрлифтинга» (IPF Беларусь)"
-          referrerPolicy="no-referrer"
+          width={288}
+          height={240}
+          decoding="async"
           onError={() => setImgFailed(true)}
           className={
             compact
-              ? 'h-9 sm:h-10 w-auto max-w-[190px] object-contain shrink-0'
+              ? 'h-12 sm:h-14 w-auto object-contain shrink-0'
               : 'h-14 sm:h-[72px] w-auto object-contain shrink-0'
           }
         />

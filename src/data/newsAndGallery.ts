@@ -1,4 +1,5 @@
 import { GalleryPhoto, HeroSlide } from '../types/federation';
+import { assetUrl } from '../utils/assets';
 
 // TODO: уточнить данные — устаревший слайд удалён; при появлении актуального анонса добавить новый слайд.
 export const HERO_SLIDES: HeroSlide[] = [
@@ -10,7 +11,9 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: 'Открытый чемпионат и первенство Республики Беларусь по жиму штанги лёжа',
     summary:
       'Республиканские соревнования по классическому и экипировочному жиму штанги лёжа среди мужчин, женщин, юниоров, юниорок, юношей и девушек по правилам IPF.',
-    image: '/images/slide-1.jpg',
+    image: assetUrl('images/slide-1.jpg'),
+    width: 1024,
+    height: 458,
     imagePosition: 'object-center',
     ctaLabel: 'Открыть календарь соревнований',
     targetPage: 'calendar',
@@ -23,7 +26,9 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: 'Золотые награды белорусских спортсменов на европейском помосте',
     summary:
       'Спортсмены РОО «ФЭКП» стабильно поднимаются на высшую ступень пьедестала чемпионатов и первенств Европы по классическому пауэрлифтингу.',
-    image: '/images/slide-8.jpg',
+    image: assetUrl('images/slide-8.jpg'),
+    width: 1024,
+    height: 458,
     imagePosition: 'object-[50%_18%]',
     ctaLabel: 'Состав сборной команды',
     targetPage: 'team',
@@ -36,7 +41,9 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: 'Утверждён состав сборной команды Республики Беларусь на сезон 2026',
     summary:
       'Ознакомьтесь с актуальным списком спортсменов основного и стажёрского составов по классическому и экипировочному дивизионам.',
-    image: '/images/slide-9.jpg',
+    image: assetUrl('images/slide-9.jpg'),
+    width: 1200,
+    height: 537,
     imagePosition: 'object-[50%_22%]',
     ctaLabel: 'Смотреть состав сборной',
     targetPage: 'team',
@@ -49,7 +56,9 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: 'Итоговые протоколы республиканских и международных стартов',
     summary:
       'Все утверждённые Главной судейской коллегией протоколы соревнований с поиском по городу, году и возрастным категориям.',
-    image: '/images/slide-4.jpg',
+    image: assetUrl('images/slide-4.jpg'),
+    width: 1024,
+    height: 458,
     imagePosition: 'object-[50%_18%]',
     ctaLabel: 'Открыть протоколы',
     targetPage: 'protocols',
@@ -62,7 +71,9 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: 'Реестр официальных рекордов Республики Беларусь',
     summary:
       'Интерактивная таблица действующих рекордов в приседании, жиме лёжа, становой тяге и сумме троеборья по всем весовым категориям IPF.',
-    image: '/images/slide-6.jpg',
+    image: assetUrl('images/slide-6.jpg'),
+    width: 1024,
+    height: 459,
     imagePosition: 'object-[50%_18%]',
     ctaLabel: 'Таблица рекордов',
     targetPage: 'records',
@@ -76,7 +87,9 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     caption: 'Выступление белорусского спортсмена на сертифицированном оборудовании Eleiko IPF.',
     event: 'Чемпионат по классическому пауэрлифтингу (IPF)',
     date: 'Сборная Беларуси',
-    image: '/images/slide-7.jpg',
+    image: assetUrl('images/slide-7.jpg'),
+    width: 1024,
+    height: 458,
     imagePosition: 'object-[50%_20%]',
   },
   {
@@ -85,7 +98,9 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     caption: 'Церемония награждения победителей и призёров European Classic Powerlifting Championships.',
     event: 'Первенство Европы по классическому пауэрлифтингу',
     date: 'Международные старты IPF',
-    image: '/images/slide-8.jpg',
+    image: assetUrl('images/slide-8.jpg'),
+    width: 1024,
+    height: 458,
     imagePosition: 'object-[50%_15%]',
   },
   {
@@ -94,7 +109,9 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     caption: 'Спортсмены и тренерский штаб национальной сборной в официальной экипировке.',
     event: 'Сборная команда РОО «ФЭКП»',
     date: 'IPF Беларусь',
-    image: '/images/slide-9.jpg',
+    image: assetUrl('images/slide-9.jpg'),
+    width: 1200,
+    height: 537,
     imagePosition: 'object-[50%_18%]',
   },
   {
@@ -103,7 +120,9 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     caption: 'Награждение чемпиона в абсолютной и весовой категориях на официальном старте IPF.',
     event: 'Международный чемпионат IPF',
     date: 'Церемония награждения',
-    image: '/images/slide-4.jpg',
+    image: assetUrl('images/slide-4.jpg'),
+    width: 1024,
+    height: 458,
     imagePosition: 'object-[50%_15%]',
   },
   {
@@ -112,7 +131,9 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     caption: 'Финальные наставления тренера и концентрация спортсмена перед решающей попыткой.',
     event: 'Закулисье соревнований',
     date: 'Сборная Беларуси',
-    image: '/images/slide-5.jpg',
+    image: assetUrl('images/slide-5.jpg'),
+    width: 1024,
+    height: 458,
     imagePosition: 'object-[50%_18%]',
   },
   {
@@ -121,7 +142,9 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     caption: 'Торжественное вручение медалей на международном первенстве по пауэрлифтингу.',
     event: 'Международные соревнования IPF',
     date: 'Награждение призёров',
-    image: '/images/slide-6.jpg',
+    image: assetUrl('images/slide-6.jpg'),
+    width: 1024,
+    height: 459,
     imagePosition: 'object-[50%_15%]',
   },
 ];

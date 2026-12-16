@@ -516,7 +516,7 @@ export function Header({
           }}
           className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E] rounded shrink-0"
         >
-          <FederationLogo logoSrc="/images/ipf-belarus-logo.png" />
+          <FederationLogo />
         </a>
 
         {/* Desktop Global Search */}
