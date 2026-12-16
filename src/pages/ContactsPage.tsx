@@ -48,7 +48,7 @@ export function ContactsPage() {
                 <div>
                   <dt className="text-xs text-[#6B7280]">Секретариат федерации</dt>
                   <dd className="font-mono font-medium text-[#111827] mt-0.5 tabular-nums">
-                    +375 (29) 600-00-00
+                    +375 (29) 743-22-30
                   </dd>
                 </div>
               </div>
@@ -65,7 +65,7 @@ export function ContactsPage() {
                       href="mailto:info@powerlifting.by"
                       className="hover:text-[#C8102E] transition-colors"
                     >
-                      info@powerlifting.by
+                      ipf.belarus.reg@gmail.com
                     </a>
                   </dd>
                 </div>
